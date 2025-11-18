@@ -1,0 +1,160 @@
+using System;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace RhythmDemo.View
+{
+    [DisallowMultipleComponent]
+    public class RhythmGameView : MonoBehaviour, IRhythmGameView
+    {
+        [Header("Canvas References")]
+        [SerializeField]
+        private Canvas rootCanvas;
+
+        [SerializeField]
+        private RectTransform gameplayArea;
+
+        [Header("Tracks")]
+        [SerializeField]
+        private RectTransform[] trackZones = Array.Empty<RectTransform>();
+
+        [SerializeField]
+        private RectTransform[] trackSpawnAnchors = Array.Empty<RectTransform>();
+
+        [Header("Judgement")]
+        [SerializeField]
+        private RectTransform judgementZone;
+
+        [Header("UI")] 
+        [SerializeField]
+        private Text scoreLabel;
+
+        [Header("Prefabs")]
+        [SerializeField]
+        private RhythmBlockView blockPrefab;
+
+        private readonly Vector3[] _worldCornersCache = new Vector3[4];
+
+        public int TrackCount => Mathf.Min(trackZones?.Length ?? 0, trackSpawnAnchors?.Length ?? 0);
+
+        private void Awake()
+        {
+            if (rootCanvas == null)
+            {
+                rootCanvas = GetComponentInParent<Canvas>();
+            }
+        }
+
+        public Vector2 GetSpawnPosition(int trackIndex)
+        {
+            if (!IsValidTrackIndex(trackIndex) || gameplayArea == null)
+            {
+                return Vector2.zero;
+            }
+
+            return trackSpawnAnchors[trackIndex].anchoredPosition;
+        }
+
+        public RhythmBlockView CreateBlock(int trackIndex, Vector2 blockSize)
+        {
+            if (blockPrefab == null || gameplayArea == null || !IsValidTrackIndex(trackIndex))
+            {
+                return null;
+            }
+
+            var instance = Instantiate(blockPrefab, gameplayArea);
+            instance.Configure(trackIndex, blockSize);
+            instance.SetAnchoredPosition(GetSpawnPosition(trackIndex));
+            instance.gameObject.SetActive(true);
+            return instance;
+        }
+
+        public void DestroyBlock(RhythmBlockView blockView)
+        {
+            if (blockView == null)
+            {
+                return;
+            }
+
+            Destroy(blockView.gameObject);
+        }
+
+        public bool IsBlockWithinJudgementZone(RhythmBlockView blockView, float tolerance)
+        {
+            if (blockView == null || judgementZone == null)
+            {
+                return false;
+            }
+
+            var blockRect = GetWorldRect(blockView.RectTransform);
+            var zoneRect = GetWorldRect(judgementZone);
+            zoneRect.yMin -= tolerance;
+            zoneRect.yMax += tolerance;
+            return zoneRect.Overlaps(blockRect, true);
+        }
+
+        public bool IsBlockOutOfBounds(RhythmBlockView blockView, float buffer)
+        {
+            if (blockView == null || gameplayArea == null)
+            {
+                return true;
+            }
+
+            var blockRect = GetWorldRect(blockView.RectTransform);
+            var areaRect = GetWorldRect(gameplayArea);
+            return blockRect.yMax < areaRect.yMin - buffer;
+        }
+
+        public bool TryGetTrackFromScreenPoint(Vector2 screenPosition, out int trackIndex)
+        {
+            if (trackZones == null)
+            {
+                trackIndex = -1;
+                return false;
+            }
+
+            for (var i = 0; i < trackZones.Length; i++)
+            {
+                var zone = trackZones[i];
+                if (zone == null)
+                {
+                    continue;
+                }
+
+                if (RectTransformUtility.RectangleContainsScreenPoint(zone, screenPosition, rootCanvas != null ? rootCanvas.worldCamera : null))
+                {
+                    trackIndex = i;
+                    return true;
+                }
+            }
+
+            trackIndex = -1;
+            return false;
+        }
+
+        public void UpdateScore(int score)
+        {
+            if (scoreLabel != null)
+            {
+                scoreLabel.text = score.ToString();
+            }
+        }
+
+        private Rect GetWorldRect(RectTransform rectTransform)
+        {
+            if (rectTransform == null)
+            {
+                return Rect.zero;
+            }
+
+            rectTransform.GetWorldCorners(_worldCornersCache);
+            var size = _worldCornersCache[2] - _worldCornersCache[0];
+            return new Rect(_worldCornersCache[0], size);
+        }
+
+        private bool IsValidTrackIndex(int trackIndex)
+        {
+            return trackIndex >= 0 && trackIndex < TrackCount;
+        }
+    }
+}
