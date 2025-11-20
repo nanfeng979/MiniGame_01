@@ -18,14 +18,14 @@ namespace RhythmDemo.Presenter
 
         public bool IsActive => !Model.IsConsumed && View != null;
 
-        public void Tick(float deltaTime)
+        public void Tick(float deltaTime, bool isPaused = false)
         {
             if (!IsActive)
             {
                 return;
             }
 
-            Model.Advance(deltaTime);
+            Model.Advance(deltaTime, isPaused);
             View.SetAnchoredPosition(Model.Position);
         }
 

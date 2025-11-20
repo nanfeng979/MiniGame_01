@@ -29,6 +29,12 @@ namespace RhythmDemo.View
         [SerializeField]
         private Text scoreLabel;
 
+        [SerializeField]
+        private Button stateControlButton;
+
+        [SerializeField]
+        private Text stateButtonText;
+
         [Header("Prefabs")]
         [SerializeField]
         private RhythmBlockView blockPrefab;
@@ -139,6 +145,27 @@ namespace RhythmDemo.View
                 scoreLabel.text = score.ToString();
             }
         }
+
+        public void SetStateButtonText(string text)
+        {
+            if (stateButtonText != null)
+            {
+                stateButtonText.text = text;
+            }
+        }
+
+        public void SetStateButtonCallback(Action onButtonPressed)
+        {
+            if (stateControlButton != null)
+            {
+                stateControlButton.onClick.RemoveAllListeners();
+                if (onButtonPressed != null)
+                {
+                    stateControlButton.onClick.AddListener(() => onButtonPressed());
+                }
+            }
+        }
+        
 
         private Rect GetWorldRect(RectTransform rectTransform)
         {

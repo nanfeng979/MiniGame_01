@@ -29,9 +29,30 @@ This folder hosts the prototype rhythm mini-game built with an MVP-oriented stru
 4. **Score UI**
    - Add a `Text` (or TMP equivalent) to display the score and hook it to `scoreLabel`.
 
-5. **Entry Point**
+5. **State Control Button**
+   - Add a `Button` in the top area of the Canvas for game state control (Start/Pause/Resume).
+   - Assign this button to the `stateControlButton` field in `RhythmGameView`.
+   - Add a `Text` component as a child of the button to display the button text ("开始", "暂停", "继续").
+   - Assign this text component to the `stateButtonText` field in `RhythmGameView`.
+
+6. **Entry Point**
    - Add `RhythmGameEntry` to a GameObject in the scene (e.g. an empty object named `RhythmGameRoot`).
    - Assign the `RhythmGameView` component to the `view` field.
    - Tune the `RhythmGameConfig` values (track count, spawn interval, block size, fall speed) via the inspector as needed.
 
 After these references are set the `RhythmGameEntry` will drive spawning, input, and scoring when you enter Play mode.
+
+## Game State Control
+
+The game now features a proper state management system:
+
+- **Stopped State**: Initial state when the game starts. Button shows "开始".
+- **Running State**: Game is actively running. Blocks spawn and fall, input is processed. Button shows "暂停".
+- **Paused State**: Game is paused. No new blocks spawn, existing blocks don't move, input is ignored (except for the state button). Button shows "继续".
+
+The state transitions are:
+- Stopped → Running (by pressing "开始")
+- Running → Paused (by pressing "暂停") 
+- Paused → Running (by pressing "继续")
+
+The game uses a state pattern via `GameStateManager` rather than simple boolean flags for robust state control.

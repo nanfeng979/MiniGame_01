@@ -11,10 +11,13 @@ namespace RhythmDemo.Model
 
         public int Score { get; private set; }
 
+        public GameStateManager StateManager { get; } = new GameStateManager();
+
         public void Reset()
         {
             _activeBlocks.Clear();
             Score = 0;
+            StateManager.StopGame();
         }
 
         public void AddScore(int value)

@@ -13,6 +13,7 @@ namespace RhythmDemo.Presenter
         private readonly BlockCollectionPresenter _blockCollectionPresenter;
         private readonly InputPresenter _inputPresenter;
         private readonly ScorePresenter _scorePresenter;
+        private readonly GameStatePresenter _gameStatePresenter;
 
         public RhythmGamePresenter(IRhythmGameView view, RhythmGameConfig config)
         {
@@ -23,17 +24,20 @@ namespace RhythmDemo.Presenter
             _blockCollectionPresenter = new BlockCollectionPresenter(_model, _view, _config);
             _inputPresenter = new InputPresenter();
             _scorePresenter = new ScorePresenter(_model, _view);
+            _gameStatePresenter = new GameStatePresenter(_model.StateManager, _view);
             _inputPresenter.TrackPressed += HandleTrackPressed;
         }
 
         public void Tick(float deltaTime)
         {
+            var isPaused = !_model.StateManager.IsRunning;
+            
             _inputPresenter.Tick(_view);
             _spawnPresenter.Tick(deltaTime, GetAvailableTracks(), track =>
             {
                 return _blockCollectionPresenter.SpawnBlock(track);
-            });
-            _blockCollectionPresenter.Tick(deltaTime);
+            }, isPaused);
+            _blockCollectionPresenter.Tick(deltaTime, isPaused);
             _scorePresenter.Refresh();
         }
 
@@ -48,12 +52,19 @@ namespace RhythmDemo.Presenter
         public void Dispose()
         {
             _inputPresenter.TrackPressed -= HandleTrackPressed;
+            _gameStatePresenter.Dispose();
             _blockCollectionPresenter.Clear();
         }
 
         private void HandleTrackPressed(int trackIndex)
         {
             if (trackIndex < 0 || trackIndex >= GetAvailableTracks())
+            {
+                return;
+            }
+
+            // 只在游戏运行状态下处理输入
+            if (!_model.StateManager.IsRunning)
             {
                 return;
             }

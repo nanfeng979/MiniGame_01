@@ -21,9 +21,9 @@ namespace RhythmDemo.Model
 
         private Vector2 _position;
 
-        public void Advance(float deltaTime)
+        public void Advance(float deltaTime, bool isPaused = false)
         {
-            if (IsConsumed)
+            if (IsConsumed || isPaused)
             {
                 return;
             }

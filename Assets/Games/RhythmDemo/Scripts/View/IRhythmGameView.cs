@@ -19,5 +19,9 @@ namespace RhythmDemo.View
         bool TryGetTrackFromScreenPoint(Vector2 screenPosition, out int trackIndex);
 
         void UpdateScore(int score);
+
+        void SetStateButtonText(string text);
+
+        void SetStateButtonCallback(System.Action onButtonPressed);
     }
 }

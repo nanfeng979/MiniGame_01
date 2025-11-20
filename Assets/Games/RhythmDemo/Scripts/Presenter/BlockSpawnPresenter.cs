@@ -15,9 +15,9 @@ namespace RhythmDemo.Presenter
             ScheduleNextSpawn();
         }
 
-        public void Tick(float deltaTime, int availableTracks, Func<int, FallingBlockPresenter> spawnAction)
+        public void Tick(float deltaTime, int availableTracks, Func<int, FallingBlockPresenter> spawnAction, bool isPaused = false)
         {
-            if (availableTracks <= 0 || spawnAction == null)
+            if (availableTracks <= 0 || spawnAction == null || isPaused)
             {
                 return;
             }

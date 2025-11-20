@@ -35,7 +35,7 @@ namespace RhythmDemo.Presenter
             return presenter;
         }
 
-        public void Tick(float deltaTime)
+        public void Tick(float deltaTime, bool isPaused = false)
         {
             for (var i = _activeBlocks.Count - 1; i >= 0; i--)
             {
@@ -46,9 +46,9 @@ namespace RhythmDemo.Presenter
                     continue;
                 }
 
-                block.Tick(deltaTime);
+                block.Tick(deltaTime, isPaused);
 
-                if (_view.IsBlockOutOfBounds(block.View, _config.MissBuffer))
+                if (!isPaused && _view.IsBlockOutOfBounds(block.View, _config.MissBuffer))
                 {
                     block.MarkConsumed();
                     CleanupBlockAt(i);
