@@ -4,6 +4,8 @@ namespace RhythmDemo.View
 {
     public interface IRhythmGameView
     {
+        void Init();
+
         int TrackCount { get; }
 
         Vector2 GetSpawnPosition(int trackIndex);

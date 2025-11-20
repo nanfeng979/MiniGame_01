@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.UI;
+using YUEngine.Runtime;
 
 namespace RhythmDemo.View
 {
@@ -41,13 +42,44 @@ namespace RhythmDemo.View
 
         private readonly Vector3[] _worldCornersCache = new Vector3[4];
 
+        private const string BlockPoolKey = "RhythmBlockView";
+
         public int TrackCount => Mathf.Min(trackZones?.Length ?? 0, trackSpawnAnchors?.Length ?? 0);
 
-        private void Awake()
+        public void Init()
         {
             if (rootCanvas == null)
             {
                 rootCanvas = GetComponentInParent<Canvas>();
+            }
+
+            // 注册 RhythmBlockView 对象池。
+            if (blockPrefab != null)
+            {
+                YUObjectPool.RegisterPool<RhythmBlockView>(
+                    BlockPoolKey,
+                    createFunc: () =>
+                    {
+                        var block = Instantiate(blockPrefab, gameplayArea);
+                        block.gameObject.SetActive(false);
+                        return block;
+                    },
+                    actionOnGet: block =>
+                    {
+                        if (block != null)
+                        {
+                            block.gameObject.SetActive(true);
+                        }
+                    },
+                    actionOnRelease: block =>
+                    {
+                        if (block != null)
+                        {
+                            block.gameObject.SetActive(false);
+                        }
+                    },
+                    maxSize: 50
+                );
             }
         }
 
@@ -68,11 +100,16 @@ namespace RhythmDemo.View
                 return null;
             }
 
-            var instance = Instantiate(blockPrefab, gameplayArea);
-            instance.Configure(trackIndex, blockSize);
-            instance.SetAnchoredPosition(GetSpawnPosition(trackIndex));
-            instance.gameObject.SetActive(true);
-            return instance;
+            var block = YUObjectPool.Get<RhythmBlockView>(BlockPoolKey);
+            if (block == null)
+            {
+                return null;
+            }
+
+            // 重新配置块数据与位置。
+            block.Configure(trackIndex, blockSize);
+            block.SetAnchoredPosition(GetSpawnPosition(trackIndex));
+            return block;
         }
 
         public void DestroyBlock(RhythmBlockView blockView)
@@ -82,7 +119,7 @@ namespace RhythmDemo.View
                 return;
             }
 
-            Destroy(blockView.gameObject);
+            YUObjectPool.Release(BlockPoolKey, blockView);
         }
 
         public bool IsBlockWithinJudgementZone(RhythmBlockView blockView, float tolerance)

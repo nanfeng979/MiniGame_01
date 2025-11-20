@@ -2,6 +2,7 @@ using RhythmDemo.Model;
 using RhythmDemo.Presenter;
 using RhythmDemo.View;
 using UnityEngine;
+using YUEngine.Runtime;
 
 namespace RhythmDemo
 {
@@ -18,6 +19,8 @@ namespace RhythmDemo
 
         private void Awake()
         {
+            YUObjectPool.SetHelper(new DefaultObjectPoolHelperGeneric());
+
             if (view == null)
             {
                 view = GetComponentInChildren<RhythmGameView>();

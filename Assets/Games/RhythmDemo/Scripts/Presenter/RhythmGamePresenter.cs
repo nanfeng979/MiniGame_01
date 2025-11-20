@@ -17,6 +17,7 @@ namespace RhythmDemo.Presenter
 
         public RhythmGamePresenter(IRhythmGameView view, RhythmGameConfig config)
         {
+            view.Init();
             _view = view;
             _config = config;
             _model = new RhythmGameModel();
