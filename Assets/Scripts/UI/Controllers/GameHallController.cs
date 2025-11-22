@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using GameHall;
+using GameHall.Games;
 
 namespace GameHall
 {
@@ -146,7 +147,7 @@ namespace GameHall
             var gameCanvas = UILayerManager.Instance?.GetCanvas(UILayer.Game);
             
             // 异步加载UI
-            uiManager.OpenUI<ExampleGameUI>((exampleGameUI) =>
+            uiManager.OpenUI<RhythmGameUI>((exampleGameUI) =>
             {
                 if (exampleGameUI == null)
                 {

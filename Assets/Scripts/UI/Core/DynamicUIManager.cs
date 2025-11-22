@@ -27,12 +27,6 @@ namespace GameHall.UI
             {
                 _instance = this;
                 DontDestroyOnLoad(gameObject);
-                
-                if (YUAssetsHandle.GetCurrentLoader() == null)
-                {
-                    YUAssetsHandle.UseAddressableLoader();
-                    Debug.Log("[DynamicUIManager] Initialized with default Addressable loader");
-                }
             }
             else
             {

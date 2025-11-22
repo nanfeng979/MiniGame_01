@@ -1,4 +1,5 @@
 using UnityEngine;
+using YUEngine.Runtime;
 
 namespace GameHall
 {
@@ -28,6 +29,9 @@ namespace GameHall
                 enabled = false;
                 return;
             }
+
+            YUObjectPool.SetHelper(new DefaultObjectPoolHelperGeneric());
+            YUAssetsHandle.SetLoader(new AddressableAssetLoader());
         }
 
         private void Start()
