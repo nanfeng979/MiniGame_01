@@ -39,7 +39,7 @@ namespace GameHall.UI
         /// <typeparam name="T">UI组件类型</typeparam>
         /// <param name="parent">指定父节点，null则使用默认容器</param>
         /// <returns>UI实例</returns>
-        public T OpenUI<T>(Transform parent = null) where T : MonoBehaviour, IDynamicUI
+        public T OpenUI<T>(Transform parent = null) where T : DynamicUIBase
         {
             var uiType = typeof(T);
 
@@ -62,7 +62,7 @@ namespace GameHall.UI
         /// 关闭UI（隐藏但不销毁）
         /// </summary>
         /// <typeparam name="T">UI组件类型</typeparam>
-        public void CloseUI<T>() where T : MonoBehaviour, IDynamicUI
+        public void CloseUI<T>() where T : DynamicUIBase
         {
             var uiType = typeof(T);
             if (_uiCache.TryGetValue(uiType, out var ui))
@@ -115,17 +115,24 @@ namespace GameHall.UI
         /// </summary>
         private T LoadUI<T>(Transform parent = null) where T : MonoBehaviour, IDynamicUI
         {
-            // 创建临时实例来获取资源路径
-            var tempGO = new GameObject($"Temp_{typeof(T).Name}");
-            var tempComponent = tempGO.AddComponent<T>();
-            var resourcePath = tempComponent.GetUrl();
-            DestroyImmediate(tempGO);
+            // 使用反射获取UIPathAttribute
+            var uiType = typeof(T);
+            var uiPathAttribute = uiType.GetCustomAttributes(typeof(UIPathAttribute), false);
+            
+            if (uiPathAttribute.Length == 0)
+            {
+                Debug.LogError($"DynamicUIManager: UI class {uiType.Name} is missing UIPathAttribute!");
+                return null;
+            }
+
+            var pathAttribute = uiPathAttribute[0] as UIPathAttribute;
+            var uiPath = pathAttribute.uiPath;
 
             // 从Resources加载预制体
-            var prefab = Resources.Load<GameObject>(resourcePath);
+            var prefab = Resources.Load<GameObject>(uiPath);
             if (prefab == null)
             {
-                Debug.LogError($"DynamicUIManager: Failed to load UI prefab at path: {resourcePath}");
+                Debug.LogError($"DynamicUIManager: Failed to load UI prefab at path: {uiPath}");
                 return null;
             }
 
@@ -142,7 +149,7 @@ namespace GameHall.UI
 
             if (uiComponent == null)
             {
-                Debug.LogError($"DynamicUIManager: Prefab at {resourcePath} does not have component {typeof(T).Name}");
+                Debug.LogError($"DynamicUIManager: Prefab at {uiPath} does not have component {typeof(T).Name}");
                 Destroy(uiInstance);
                 return null;
             }

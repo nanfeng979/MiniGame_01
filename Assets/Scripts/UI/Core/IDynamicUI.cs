@@ -4,16 +4,10 @@ namespace GameHall.UI
 {
     /// <summary>
     /// 可动态加载的UI接口
-    /// 所有需要动态加载的UI都必须实现此接口
+    /// 所有需要动态加载的UI都必须实现此接口，并使用UIPathAttribute标记资源路径
     /// </summary>
     public interface IDynamicUI
     {
-        /// <summary>
-        /// 获取UI预制体在Resources文件夹中的路径
-        /// </summary>
-        /// <returns>Resources路径，如 "UI/GameUI/RhythmGameUI"</returns>
-        string GetUrl();
-
         /// <summary>
         /// 初始化UI，只会执行一次
         /// </summary>
