@@ -134,7 +134,7 @@ namespace GameHall
         /// </summary>
         private void StartRhythmGame()
         {
-            // 使用动态UI管理器打开示例游戏UI
+            // 使用动态UI管理器异步打开示例游戏UI
             var uiManager = FindObjectOfType<GameHall.UI.DynamicUIManager>();
             if (uiManager == null)
             {
@@ -144,16 +144,19 @@ namespace GameHall
             }
 
             var gameCanvas = UILayerManager.Instance?.GetCanvas(UILayer.Game);
-            var exampleGameUI = uiManager.OpenUI<ExampleGameUI>(gameCanvas?.transform);
             
-            if (exampleGameUI == null)
+            // 异步加载UI
+            uiManager.OpenUI<ExampleGameUI>((exampleGameUI) =>
             {
-                Debug.LogError("Failed to start Example Game!");
-                ReturnToHall();
-                return;
-            }
-
-            Debug.Log("Example Game started successfully via DynamicUIManager!");
+                if (exampleGameUI == null)
+                {
+                    Debug.LogError("Failed to start Example Game!");
+                    ReturnToHall();
+                    return;
+                }
+                
+                Debug.Log("Example Game started successfully via DynamicUIManager!");
+            }, gameCanvas?.transform);
         }
 
         /// <summary>

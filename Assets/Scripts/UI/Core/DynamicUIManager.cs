@@ -41,12 +41,38 @@ namespace GameHall.UI
         }
 
         /// <summary>
-        /// 打开UI（如果未加载则加载，如果已加载则显示）
+        /// 异步打开UI（如果未加载则加载，如果已加载则显示）
+        /// </summary>
+        /// <typeparam name="T">UI组件类型</typeparam>
+        /// <param name="onLoaded">加载完成回调</param>
+        /// <param name="parent">指定父节点，null则使用默认容器</param>
+        public void OpenUI<T>(System.Action<T> onLoaded, Transform parent = null) where T : DynamicUIBase
+        {
+            var uiType = typeof(T);
+
+            // 检查缓存中是否已有该UI
+            if (_uiCache.TryGetValue(uiType, out var cachedUI))
+            {
+                // 如果已经初始化，直接显示
+                if (cachedUI.IsInitialized)
+                {
+                    cachedUI.ShowUI();
+                    onLoaded?.Invoke(cachedUI as T);
+                    return;
+                }
+            }
+
+            // 需要异步加载新的UI
+            LoadUIAsync<T>(parent, onLoaded);
+        }
+
+        /// <summary>
+        /// 同步打开UI（保留给需要同步加载的场景）
         /// </summary>
         /// <typeparam name="T">UI组件类型</typeparam>
         /// <param name="parent">指定父节点，null则使用默认容器</param>
         /// <returns>UI实例</returns>
-        public T OpenUI<T>(Transform parent = null) where T : DynamicUIBase
+        public T OpenUISync<T>(Transform parent = null) where T : DynamicUIBase
         {
             var uiType = typeof(T);
 
@@ -62,7 +88,7 @@ namespace GameHall.UI
             }
 
             // 需要加载新的UI
-            return LoadUI<T>(parent);
+            return LoadUISync<T>(parent);
         }
 
         /// <summary>
@@ -126,9 +152,68 @@ namespace GameHall.UI
         }
 
         /// <summary>
-        /// 加载UI预制体
+        /// 异步加载UI预制体
         /// </summary>
-        private T LoadUI<T>(Transform parent = null) where T : MonoBehaviour, IDynamicUI
+        private void LoadUIAsync<T>(Transform parent, System.Action<T> onLoaded) where T : MonoBehaviour, IDynamicUI
+        {
+            // 使用反射获取UIPathAttribute
+            var uiType = typeof(T);
+            var uiPathAttribute = uiType.GetCustomAttributes(typeof(UIPathAttribute), false);
+            
+            if (uiPathAttribute.Length == 0)
+            {
+                Debug.LogError($"DynamicUIManager: UI class {uiType.Name} is missing UIPathAttribute!");
+                onLoaded?.Invoke(null);
+                return;
+            }
+
+            var pathAttribute = uiPathAttribute[0] as UIPathAttribute;
+            var uiPath = pathAttribute.uiPath;
+
+            // 使用YUAssetsHandle异步加载预制体
+            YUAssetsHandle.LoadAsync<GameObject>(uiPath, (prefab) =>
+            {
+                if (prefab == null)
+                {
+                    Debug.LogError($"DynamicUIManager: Failed to async load UI prefab at path: {uiPath} using {YUAssetsHandle.GetLoaderName()} loader");
+                    onLoaded?.Invoke(null);
+                    return;
+                }
+
+                // 在主线程中实例化预制体
+                var container = parent != null ? parent : defaultUIContainer;
+                if (container == null)
+                {
+                    Debug.LogWarning("DynamicUIManager: No UI container specified, using scene root.");
+                    container = null;
+                }
+
+                var uiInstance = Instantiate(prefab, container);
+                var uiComponent = uiInstance.GetComponent<T>();
+
+                if (uiComponent == null)
+                {
+                    Debug.LogError($"DynamicUIManager: Prefab at {uiPath} does not have component {typeof(T).Name}");
+                    Destroy(uiInstance);
+                    onLoaded?.Invoke(null);
+                    return;
+                }
+
+                // 缓存UI实例
+                _uiCache[typeof(T)] = uiComponent;
+
+                // 初始化UI
+                uiComponent.InitUI();
+                uiComponent.ShowUI();
+
+                onLoaded?.Invoke(uiComponent);
+            });
+        }
+
+        /// <summary>
+        /// 同步加载UI预制体（重命名原有的LoadUI方法）
+        /// </summary>
+        private T LoadUISync<T>(Transform parent = null) where T : MonoBehaviour, IDynamicUI
         {
             // 使用反射获取UIPathAttribute
             var uiType = typeof(T);
