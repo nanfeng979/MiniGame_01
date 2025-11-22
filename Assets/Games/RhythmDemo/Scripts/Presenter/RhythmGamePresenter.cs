@@ -27,6 +27,7 @@ namespace RhythmDemo.Presenter
             _scorePresenter = new ScorePresenter(_model, _view);
             _gameStatePresenter = new GameStatePresenter(_model.StateManager, _view);
             _inputPresenter.TrackPressed += HandleTrackPressed;
+            _blockCollectionPresenter.OnBlockMissed += HandleBlockMissed;
         }
 
         public void Tick(float deltaTime)
@@ -53,6 +54,7 @@ namespace RhythmDemo.Presenter
         public void Dispose()
         {
             _inputPresenter.TrackPressed -= HandleTrackPressed;
+            _blockCollectionPresenter.OnBlockMissed -= HandleBlockMissed;
             _gameStatePresenter.Dispose();
             _blockCollectionPresenter.Clear();
         }
@@ -70,11 +72,17 @@ namespace RhythmDemo.Presenter
                 return;
             }
 
-            if (_blockCollectionPresenter.TryConsumeTrack(trackIndex, _config.JudgementZoneTolerance))
+            if (_blockCollectionPresenter.TryConsumeTrack(trackIndex, _config.JudgementZoneTolerance, out var judgementResult))
             {
-                _model.AddScore(1);
+                _model.AddScore(judgementResult.ScoreValue);
                 _scorePresenter.Refresh();
             }
+        }
+
+        private void HandleBlockMissed(JudgementResult missResult)
+        {
+            _model.AddScore(missResult.ScoreValue); // Miss 是 -2 分
+            _scorePresenter.Refresh();
         }
 
         private int GetAvailableTracks()

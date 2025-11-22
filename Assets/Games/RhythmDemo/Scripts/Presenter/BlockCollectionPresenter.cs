@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using RhythmDemo.Model;
 using RhythmDemo.View;
+using System;
 
 namespace RhythmDemo.Presenter
 {
@@ -10,6 +11,7 @@ namespace RhythmDemo.Presenter
         private readonly IRhythmGameView _view;
         private readonly RhythmGameModel _model;
         private readonly RhythmGameConfig _config;
+        public event Action<JudgementResult> OnBlockMissed;
 
         public BlockCollectionPresenter(RhythmGameModel model, IRhythmGameView view, RhythmGameConfig config)
         {
@@ -50,13 +52,15 @@ namespace RhythmDemo.Presenter
 
                 if (!isPaused && _view.IsBlockOutOfBounds(block.View, _config.MissBuffer))
                 {
+                    // 触发 Miss 判定
+                    OnBlockMissed?.Invoke(JudgementResult.Miss);
                     block.MarkConsumed();
                     CleanupBlockAt(i);
                 }
             }
         }
 
-        public bool TryConsumeTrack(int trackIndex, float tolerance)
+        public bool TryConsumeTrack(int trackIndex, float tolerance, out JudgementResult judgementResult)
         {
             FallingBlockPresenter bestCandidate = null;
             float bestYPosition = float.MinValue;
@@ -88,12 +92,44 @@ namespace RhythmDemo.Presenter
 
             if (bestCandidate == null)
             {
+                judgementResult = JudgementResult.Miss;
                 return false;
             }
+
+            // 计算重叠度并确定判定等级
+            var overlap = _view.CalculateBlockOverlap(bestCandidate.View, tolerance);
+            judgementResult = CalculateJudgement(overlap);
 
             bestCandidate.MarkConsumed();
             RemoveBlock(bestCandidate);
             return true;
+        }
+
+        /// <summary>
+        /// 根据重叠度计算判定结果
+        /// </summary>
+        private JudgementResult CalculateJudgement(float overlapRatio)
+        {
+            if (overlapRatio >= 0.9f)
+            {
+                return JudgementResult.Perfect(overlapRatio);
+            }
+            else if (overlapRatio >= 0.7f)
+            {
+                return JudgementResult.Great(overlapRatio);
+            }
+            else if (overlapRatio >= 0.5f)
+            {
+                return JudgementResult.Good(overlapRatio);
+            }
+            else if (overlapRatio >= 0.2f)
+            {
+                return JudgementResult.Bad;
+            }
+            else
+            {
+                return JudgementResult.Miss;
+            }
         }
 
         public void Clear()

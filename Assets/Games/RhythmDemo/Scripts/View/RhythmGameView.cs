@@ -175,6 +175,35 @@ namespace RhythmDemo.View
             return false;
         }
 
+        public float CalculateBlockOverlap(RhythmBlockView blockView, float tolerance)
+        {
+            if (blockView == null || judgementZone == null)
+            {
+                return 0f;
+            }
+
+            var blockRect = GetWorldRect(blockView.RectTransform);
+            var zoneRect = GetWorldRect(judgementZone);
+            
+            // 扩展判定区域
+            zoneRect.yMin -= tolerance;
+            zoneRect.yMax += tolerance;
+
+            // 计算重叠区域
+            float overlapYMin = Mathf.Max(blockRect.yMin, zoneRect.yMin);
+            float overlapYMax = Mathf.Min(blockRect.yMax, zoneRect.yMax);
+
+            if (overlapYMax <= overlapYMin)
+            {
+                return 0f; // 无重叠
+            }
+
+            float overlapHeight = overlapYMax - overlapYMin;
+            float blockHeight = blockRect.height;
+
+            return blockHeight > 0f ? Mathf.Clamp01(overlapHeight / blockHeight) : 0f;
+        }
+
         public void UpdateScore(int score)
         {
             if (scoreLabel != null)
