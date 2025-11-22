@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using YUEngine.Runtime;
 
 namespace GameHall.UI
 {
@@ -26,6 +27,12 @@ namespace GameHall.UI
             {
                 _instance = this;
                 DontDestroyOnLoad(gameObject);
+                
+                if (YUAssetsHandle.GetCurrentLoader() == null)
+                {
+                    YUAssetsHandle.UseAddressableLoader();
+                    Debug.Log("[DynamicUIManager] Initialized with default Addressable loader");
+                }
             }
             else
             {
@@ -75,7 +82,7 @@ namespace GameHall.UI
         /// 销毁UI（从缓存中移除并销毁GameObject）
         /// </summary>
         /// <typeparam name="T">UI组件类型</typeparam>
-        public void DestroyUI<T>() where T : MonoBehaviour, IDynamicUI
+        public void DestroyUI<T>() where T : DynamicUIBase
         {
             var uiType = typeof(T);
             if (_uiCache.TryGetValue(uiType, out var ui))
@@ -83,6 +90,14 @@ namespace GameHall.UI
                 _uiCache.Remove(uiType);
                 if (ui.UIRoot != null)
                 {
+                    // 获取UI路径用于资源卸载
+                    var uiPathAttribute = uiType.GetCustomAttributes(typeof(UIPathAttribute), false);
+                    if (uiPathAttribute.Length > 0)
+                    {
+                        var pathAttribute = uiPathAttribute[0] as UIPathAttribute;
+                        YUAssetsHandle.Unload(pathAttribute.uiPath);
+                    }
+                    
                     Destroy(ui.UIRoot);
                 }
             }
@@ -128,11 +143,11 @@ namespace GameHall.UI
             var pathAttribute = uiPathAttribute[0] as UIPathAttribute;
             var uiPath = pathAttribute.uiPath;
 
-            // 从Resources加载预制体
-            var prefab = Resources.Load<GameObject>(uiPath);
+            // 使用YUAssetsHandle加载预制体
+            var prefab = YUAssetsHandle.Load<GameObject>(uiPath);
             if (prefab == null)
             {
-                Debug.LogError($"DynamicUIManager: Failed to load UI prefab at path: {uiPath}");
+                Debug.LogError($"DynamicUIManager: Failed to load UI prefab at path: {uiPath} using {YUAssetsHandle.GetLoaderName()} loader");
                 return null;
             }
 
@@ -177,6 +192,10 @@ namespace GameHall.UI
                 }
             }
             _uiCache.Clear();
+            
+            // 卸载所有资源
+            YUAssetsHandle.UnloadAll();
+            Debug.Log("[DynamicUIManager] All UI and assets cleared");
         }
 
         private void OnDestroy()
