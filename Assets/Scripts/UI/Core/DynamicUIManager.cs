@@ -1,0 +1,180 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace GameHall.UI
+{
+    /// <summary>
+    /// 动态UI管理器，负责加载、缓存和管理UI预制体
+    /// </summary>
+    public class DynamicUIManager : MonoBehaviour
+    {
+        private static DynamicUIManager _instance;
+        public static DynamicUIManager Instance => _instance;
+
+        // UI缓存字典，key为UI类型，value为UI实例
+        private readonly Dictionary<Type, IDynamicUI> _uiCache = new Dictionary<Type, IDynamicUI>();
+
+        // 默认UI父节点
+        [Header("UI Container")]
+        [SerializeField]
+        private Transform defaultUIContainer;
+
+        private void Awake()
+        {
+            if (_instance == null)
+            {
+                _instance = this;
+                DontDestroyOnLoad(gameObject);
+            }
+            else
+            {
+                Destroy(gameObject);
+            }
+        }
+
+        /// <summary>
+        /// 打开UI（如果未加载则加载，如果已加载则显示）
+        /// </summary>
+        /// <typeparam name="T">UI组件类型</typeparam>
+        /// <param name="parent">指定父节点，null则使用默认容器</param>
+        /// <returns>UI实例</returns>
+        public T OpenUI<T>(Transform parent = null) where T : MonoBehaviour, IDynamicUI
+        {
+            var uiType = typeof(T);
+
+            // 检查缓存中是否已有该UI
+            if (_uiCache.TryGetValue(uiType, out var cachedUI))
+            {
+                // 如果已经初始化，直接显示
+                if (cachedUI.IsInitialized)
+                {
+                    cachedUI.ShowUI();
+                    return cachedUI as T;
+                }
+            }
+
+            // 需要加载新的UI
+            return LoadUI<T>(parent);
+        }
+
+        /// <summary>
+        /// 关闭UI（隐藏但不销毁）
+        /// </summary>
+        /// <typeparam name="T">UI组件类型</typeparam>
+        public void CloseUI<T>() where T : MonoBehaviour, IDynamicUI
+        {
+            var uiType = typeof(T);
+            if (_uiCache.TryGetValue(uiType, out var ui))
+            {
+                ui.HideUI();
+            }
+        }
+
+        /// <summary>
+        /// 销毁UI（从缓存中移除并销毁GameObject）
+        /// </summary>
+        /// <typeparam name="T">UI组件类型</typeparam>
+        public void DestroyUI<T>() where T : MonoBehaviour, IDynamicUI
+        {
+            var uiType = typeof(T);
+            if (_uiCache.TryGetValue(uiType, out var ui))
+            {
+                _uiCache.Remove(uiType);
+                if (ui.UIRoot != null)
+                {
+                    Destroy(ui.UIRoot);
+                }
+            }
+        }
+
+        /// <summary>
+        /// 获取已缓存的UI实例
+        /// </summary>
+        /// <typeparam name="T">UI组件类型</typeparam>
+        /// <returns>UI实例，如果未缓存则返回null</returns>
+        public T GetUI<T>() where T : MonoBehaviour, IDynamicUI
+        {
+            var uiType = typeof(T);
+            return _uiCache.TryGetValue(uiType, out var ui) ? ui as T : null;
+        }
+
+        /// <summary>
+        /// 检查UI是否已加载并可见
+        /// </summary>
+        /// <typeparam name="T">UI组件类型</typeparam>
+        /// <returns>true如果UI已加载且可见</returns>
+        public bool IsUIVisible<T>() where T : MonoBehaviour, IDynamicUI
+        {
+            var ui = GetUI<T>();
+            return ui != null && ui.IsVisible;
+        }
+
+        /// <summary>
+        /// 加载UI预制体
+        /// </summary>
+        private T LoadUI<T>(Transform parent = null) where T : MonoBehaviour, IDynamicUI
+        {
+            // 创建临时实例来获取资源路径
+            var tempGO = new GameObject($"Temp_{typeof(T).Name}");
+            var tempComponent = tempGO.AddComponent<T>();
+            var resourcePath = tempComponent.GetUrl();
+            DestroyImmediate(tempGO);
+
+            // 从Resources加载预制体
+            var prefab = Resources.Load<GameObject>(resourcePath);
+            if (prefab == null)
+            {
+                Debug.LogError($"DynamicUIManager: Failed to load UI prefab at path: {resourcePath}");
+                return null;
+            }
+
+            // 实例化预制体
+            var container = parent != null ? parent : defaultUIContainer;
+            if (container == null)
+            {
+                Debug.LogWarning("DynamicUIManager: No UI container specified, using scene root.");
+                container = null;
+            }
+
+            var uiInstance = Instantiate(prefab, container);
+            var uiComponent = uiInstance.GetComponent<T>();
+
+            if (uiComponent == null)
+            {
+                Debug.LogError($"DynamicUIManager: Prefab at {resourcePath} does not have component {typeof(T).Name}");
+                Destroy(uiInstance);
+                return null;
+            }
+
+            // 缓存UI实例
+            _uiCache[typeof(T)] = uiComponent;
+
+            // 初始化UI
+            uiComponent.InitUI();
+            uiComponent.ShowUI();
+
+            return uiComponent;
+        }
+
+        /// <summary>
+        /// 清空所有UI缓存
+        /// </summary>
+        public void ClearAllUI()
+        {
+            foreach (var ui in _uiCache.Values)
+            {
+                if (ui.UIRoot != null)
+                {
+                    Destroy(ui.UIRoot);
+                }
+            }
+            _uiCache.Clear();
+        }
+
+        private void OnDestroy()
+        {
+            ClearAllUI();
+        }
+    }
+}

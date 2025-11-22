@@ -134,13 +134,26 @@ namespace GameHall
         /// </summary>
         private void StartRhythmGame()
         {
-            // 这里将来实现节拍游戏的启动逻辑
-            var gameCanvas = UILayerManager.Instance?.GetCanvas(UILayer.Game);
-            if (gameCanvas != null)
+            // 使用动态UI管理器打开示例游戏UI
+            var uiManager = FindObjectOfType<GameHall.UI.DynamicUIManager>();
+            if (uiManager == null)
             {
-                // 将来在这里实例化节拍游戏的预制体
-                Debug.Log("Starting Rhythm Game...");
+                Debug.LogError("DynamicUIManager instance not found!");
+                ReturnToHall();
+                return;
             }
+
+            var gameCanvas = UILayerManager.Instance?.GetCanvas(UILayer.Game);
+            var exampleGameUI = uiManager.OpenUI<ExampleGameUI>(gameCanvas?.transform);
+            
+            if (exampleGameUI == null)
+            {
+                Debug.LogError("Failed to start Example Game!");
+                ReturnToHall();
+                return;
+            }
+
+            Debug.Log("Example Game started successfully via DynamicUIManager!");
         }
 
         /// <summary>
