@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 using RhythmDemo.Model;
 using RhythmDemo.View;
 
@@ -15,6 +16,10 @@ namespace RhythmDemo.Presenter
         private readonly ScorePresenter _scorePresenter;
         private readonly GameStatePresenter _gameStatePresenter;
 
+        // 暂停相关事件
+        public event Action OnPauseRequested;
+        public event Action OnReturnToHallRequested;
+
         public RhythmGamePresenter(IRhythmGameView view, RhythmGameConfig config)
         {
             view.Init();
@@ -28,6 +33,9 @@ namespace RhythmDemo.Presenter
             _gameStatePresenter = new GameStatePresenter(_model.StateManager, _view);
             _inputPresenter.TrackPressed += HandleTrackPressed;
             _blockCollectionPresenter.OnBlockMissed += HandleBlockMissed;
+            
+            // 自动开始游戏
+            StartGame();
         }
 
         public void Tick(float deltaTime)
@@ -49,6 +57,42 @@ namespace RhythmDemo.Presenter
             _blockCollectionPresenter.Clear();
             _spawnPresenter.Reset();
             _scorePresenter.Reset();
+        }
+
+        /// <summary>
+        /// 开始游戏
+        /// </summary>
+        public void StartGame()
+        {
+            _model.StateManager.StartGame();
+            Debug.Log("Rhythm game started automatically");
+        }
+
+        /// <summary>
+        /// 暂停游戏
+        /// </summary>
+        public void PauseGame()
+        {
+            _model.StateManager.PauseGame();
+            OnPauseRequested?.Invoke();
+            Debug.Log("Rhythm game paused");
+        }
+
+        /// <summary>
+        /// 恢复游戏
+        /// </summary>
+        public void ResumeGame()
+        {
+            _model.StateManager.ResumeGame();
+            Debug.Log("Rhythm game resumed");
+        }
+
+        /// <summary>
+        /// 返回大厅
+        /// </summary>
+        public void ReturnToHall()
+        {
+            OnReturnToHallRequested?.Invoke();
         }
 
         public void Dispose()

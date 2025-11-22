@@ -39,7 +39,7 @@ namespace GameHall
             // 初始化时显示游戏大厅，隐藏其他层级
             uiLayerManager.ShowLayer(UILayer.GameHall, true);
             uiLayerManager.ShowLayer(UILayer.Game, false);
-            uiLayerManager.ShowLayer(UILayer.Dialog, false);
+            uiLayerManager.ShowLayer(UILayer.Popup, false);
             uiLayerManager.ShowLayer(UILayer.Toast, false);
         }
 

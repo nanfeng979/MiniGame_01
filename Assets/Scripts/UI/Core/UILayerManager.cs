@@ -10,7 +10,7 @@ namespace GameHall
         Background = 0,    // 背景层
         GameHall = 100,    // 游戏大厅层
         Game = 200,        // 游戏层  
-        Dialog = 300,      // 弹窗层
+        Popup = 300,      // 弹窗层
         Toast = 400        // 提示层（最顶层）
     }
 
@@ -27,7 +27,7 @@ namespace GameHall
         [SerializeField]
         private Canvas gameCanvas;
         [SerializeField]
-        private Canvas dialogCanvas;
+        private Canvas popupCanvas;
         [SerializeField]
         private Canvas toastCanvas;
 
@@ -54,7 +54,7 @@ namespace GameHall
             SetCanvasLayer(backgroundCanvas, UILayer.Background);
             SetCanvasLayer(gameHallCanvas, UILayer.GameHall);
             SetCanvasLayer(gameCanvas, UILayer.Game);
-            SetCanvasLayer(dialogCanvas, UILayer.Dialog);
+            SetCanvasLayer(popupCanvas, UILayer.Popup);
             SetCanvasLayer(toastCanvas, UILayer.Toast);
         }
 
@@ -73,7 +73,7 @@ namespace GameHall
                 UILayer.Background => backgroundCanvas,
                 UILayer.GameHall => gameHallCanvas,
                 UILayer.Game => gameCanvas,
-                UILayer.Dialog => dialogCanvas,
+                UILayer.Popup => popupCanvas,
                 UILayer.Toast => toastCanvas,
                 _ => gameHallCanvas
             };
