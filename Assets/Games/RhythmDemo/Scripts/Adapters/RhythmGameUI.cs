@@ -52,7 +52,6 @@ namespace GameHall.Games
             _gamePresenter.Reset();
             
             // 设置暂停事件监听
-            _gamePresenter.OnPauseRequested += HandlePauseRequested;
             _gamePresenter.OnReturnToHallRequested += HandleReturnToHallRequested;
 
             Debug.Log("RhythmGameUI: Game initialized successfully.");
@@ -65,6 +64,7 @@ namespace GameHall.Games
         {
             base.OnShowUI();
             
+            _gamePresenter.Reset();
             _gamePresenter?.StartGame();
         }
 
@@ -74,9 +74,6 @@ namespace GameHall.Games
         protected override void OnHideUI()
         {
             base.OnHideUI();
-            
-            // 暂停游戏或保存状态
-            Debug.Log("RhythmGameUI: Game hidden, pausing...");
         }
 
         private void Update()
@@ -94,20 +91,6 @@ namespace GameHall.Games
         public void ReturnToHall()
         {
             CloseSelf();
-            // 通知大厅控制器返回大厅
-            var hallController = FindObjectOfType<GameHallController>();
-            if (hallController != null)
-            {
-                hallController.ReturnToHall();
-            }
-        }
-        
-        /// <summary>
-        /// 处理暂停请求
-        /// </summary>
-        private void HandlePauseRequested()
-        {
-            ShowPauseUI();
         }
         
         /// <summary>
@@ -117,44 +100,12 @@ namespace GameHall.Games
         {
             ReturnToHall();
         }
-        
-        /// <summary>
-        /// 显示暂停UI
-        /// </summary>
-        private void ShowPauseUI()
-        {
-            Debug.Log("RhythmGameUI: Showing Pause UI...");
-            
-            DynamicUIManager.Instance.OpenPopupUI<PauseUI>((pauseUI) =>
-            {
-                if (pauseUI != null)
-                {
-                    // 设置暂停UI的事件监听
-                    pauseUI.OnResumeRequested += HandleResumeRequested;
-                    pauseUI.OnReturnToHallRequested += HandleReturnToHallRequested;
-                    Debug.Log("PauseUI loaded and event listeners set.");
-                }
-                else
-                {
-                    Debug.LogError("Failed to load PauseUI");
-                }
-            });
-        }
-        
-        /// <summary>
-        /// 处理恢复游戏请求
-        /// </summary>
-        private void HandleResumeRequested()
-        {
-            _gamePresenter?.ResumeGame();
-        }
 
         private void OnDestroy()
         {
             // 清理事件监听
             if (_gamePresenter != null)
             {
-                _gamePresenter.OnPauseRequested -= HandlePauseRequested;
                 _gamePresenter.OnReturnToHallRequested -= HandleReturnToHallRequested;
                 _gamePresenter.Dispose();
                 _gamePresenter = null;

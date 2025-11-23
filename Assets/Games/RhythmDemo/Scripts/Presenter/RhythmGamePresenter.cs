@@ -2,6 +2,8 @@ using System;
 using UnityEngine;
 using RhythmDemo.Model;
 using RhythmDemo.View;
+using GameHall.UI;
+using GameHall;
 
 namespace RhythmDemo.Presenter
 {
@@ -16,7 +18,6 @@ namespace RhythmDemo.Presenter
         private readonly ScorePresenter _scorePresenter;
 
         // 暂停相关事件
-        public event Action OnPauseRequested;
         public event Action OnReturnToHallRequested;
 
         public RhythmGamePresenter(IRhythmGameView view, RhythmGameConfig config)
@@ -61,7 +62,6 @@ namespace RhythmDemo.Presenter
         public void StartGame()
         {
             _model.StateManager.StartGame();
-            Debug.Log("Rhythm game started automatically");
         }
 
         /// <summary>
@@ -70,8 +70,19 @@ namespace RhythmDemo.Presenter
         public void PauseGame()
         {
             _model.StateManager.PauseGame();
-            OnPauseRequested?.Invoke();
-            Debug.Log("Rhythm game paused");
+            DynamicUIManager.Instance.OpenPopupUI<PauseUI>((pauseUI) =>
+            {
+                if (pauseUI != null)
+                {
+                    // 设置暂停UI的事件监听
+                    pauseUI.OnResumeRequested += ResumeGame;
+                    pauseUI.OnReturnToHallRequested += ReturnToHall;
+                }
+                else
+                {
+                    Debug.LogError("Failed to load PauseUI");
+                }
+            });
         }
 
         /// <summary>

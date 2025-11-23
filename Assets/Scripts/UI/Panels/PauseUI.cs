@@ -79,6 +79,9 @@ namespace GameHall
         {
             OnReturnToHallRequested?.Invoke();
             HideUI();
+            
+            // 通知大厅控制器返回大厅
+            GameHallController.Instance?.ReturnToHall();
         }
 
         /// <summary>
