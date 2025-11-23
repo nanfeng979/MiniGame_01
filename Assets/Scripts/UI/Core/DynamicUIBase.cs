@@ -16,7 +16,7 @@ namespace GameHall.UI
 
         public bool IsInitialized => _isInitialized;
         public bool IsVisible => _isVisible;
-        public GameObject UIRoot => gameObject;
+        public GameObject UIRoot => this != null ? gameObject : null;
 
         /// <summary>
         /// 初始化UI，只会执行一次

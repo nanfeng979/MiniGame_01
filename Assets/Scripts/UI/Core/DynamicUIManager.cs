@@ -267,7 +267,14 @@ namespace GameHall.UI
             {
                 if (ui.UIRoot != null)
                 {
-                    Destroy(ui.UIRoot);
+                    try 
+                    {
+                        Destroy(ui.UIRoot);
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.LogWarning($"Destroy UI Exception: {ex.Message}");
+                    }
                 }
             }
             _uiCache.Clear();

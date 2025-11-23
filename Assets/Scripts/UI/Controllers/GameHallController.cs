@@ -11,6 +11,9 @@ namespace GameHall
     /// </summary>
     public class GameHallController : MonoBehaviour
     {
+        private static GameHallController _instance;
+        public static GameHallController Instance => _instance;
+
         [Header("UI References")]
         [SerializeField]
         private ScrollRect gameListScrollRect;
@@ -24,6 +27,19 @@ namespace GameHall
         private List<GameInfo> availableGames = new List<GameInfo>();
 
         private List<GameItemUI> _instantiatedGameItems = new List<GameItemUI>();
+
+        void Awake()
+        {
+            if (_instance == null)
+            {
+                _instance = this;
+                DontDestroyOnLoad(gameObject);
+            }
+            else
+            {
+                Destroy(gameObject);
+            }
+        }
 
         private void Start()
         {
