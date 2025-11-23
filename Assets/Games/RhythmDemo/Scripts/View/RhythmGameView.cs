@@ -31,10 +31,9 @@ namespace RhythmDemo.View
         private Text scoreLabel;
 
         [SerializeField]
-        private Button stateControlButton;
+        private Button pauseButton;
 
-        [SerializeField]
-        private Text stateButtonText;
+        public event Action OnPauseRequested;
 
         [Header("Prefabs")]
         [SerializeField]
@@ -80,6 +79,16 @@ namespace RhythmDemo.View
                     },
                     maxSize: 50
                 );
+            }
+
+            // 绑定暂停按钮事件
+            if (pauseButton != null)
+            {
+                pauseButton.onClick.AddListener(() =>
+                {
+                    // 触发暂停请求事件
+                    OnPauseRequested?.Invoke();
+                });
             }
         }
 
@@ -211,27 +220,6 @@ namespace RhythmDemo.View
                 scoreLabel.text = score.ToString();
             }
         }
-
-        public void SetStateButtonText(string text)
-        {
-            if (stateButtonText != null)
-            {
-                stateButtonText.text = text;
-            }
-        }
-
-        public void SetStateButtonCallback(Action onButtonPressed)
-        {
-            if (stateControlButton != null)
-            {
-                stateControlButton.onClick.RemoveAllListeners();
-                if (onButtonPressed != null)
-                {
-                    stateControlButton.onClick.AddListener(() => onButtonPressed());
-                }
-            }
-        }
-        
 
         private Rect GetWorldRect(RectTransform rectTransform)
         {

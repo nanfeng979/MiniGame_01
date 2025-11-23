@@ -14,7 +14,6 @@ namespace RhythmDemo.Presenter
         private readonly BlockCollectionPresenter _blockCollectionPresenter;
         private readonly InputPresenter _inputPresenter;
         private readonly ScorePresenter _scorePresenter;
-        private readonly GameStatePresenter _gameStatePresenter;
 
         // 暂停相关事件
         public event Action OnPauseRequested;
@@ -24,18 +23,15 @@ namespace RhythmDemo.Presenter
         {
             view.Init();
             _view = view;
+            _view.OnPauseRequested += PauseGame;
             _config = config;
             _model = new RhythmGameModel();
             _spawnPresenter = new BlockSpawnPresenter(_config);
             _blockCollectionPresenter = new BlockCollectionPresenter(_model, _view, _config);
             _inputPresenter = new InputPresenter();
             _scorePresenter = new ScorePresenter(_model, _view);
-            _gameStatePresenter = new GameStatePresenter(_model.StateManager, _view);
             _inputPresenter.TrackPressed += HandleTrackPressed;
             _blockCollectionPresenter.OnBlockMissed += HandleBlockMissed;
-            
-            // 自动开始游戏
-            StartGame();
         }
 
         public void Tick(float deltaTime)
@@ -99,7 +95,6 @@ namespace RhythmDemo.Presenter
         {
             _inputPresenter.TrackPressed -= HandleTrackPressed;
             _blockCollectionPresenter.OnBlockMissed -= HandleBlockMissed;
-            _gameStatePresenter.Dispose();
             _blockCollectionPresenter.Clear();
         }
 

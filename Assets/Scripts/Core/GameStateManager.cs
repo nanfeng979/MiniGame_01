@@ -1,7 +1,11 @@
 using System;
+using System.Diagnostics;
 
-namespace RhythmDemo.Model
+namespace GameHall
 {
+    /// <summary>
+    /// 全局游戏状态管理器，适用于所有游戏
+    /// </summary>
     public class GameStateManager
     {
         public event Action<GameState> StateChanged;

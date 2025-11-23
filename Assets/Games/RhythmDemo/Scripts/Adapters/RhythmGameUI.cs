@@ -65,8 +65,7 @@ namespace GameHall.Games
         {
             base.OnShowUI();
             
-            // 可以在这里添加游戏开始的逻辑
-            Debug.Log("RhythmGameUI: Game shown, ready to play!");
+            _gamePresenter?.StartGame();
         }
 
         /// <summary>
@@ -86,12 +85,6 @@ namespace GameHall.Games
             if (IsVisible && _gamePresenter != null)
             {
                 _gamePresenter.Tick(Time.deltaTime);
-                
-                // 按ESC或空格键暂停游戏
-                if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Space))
-                {
-                    _gamePresenter.PauseGame();
-                }
             }
         }
 

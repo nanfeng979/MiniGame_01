@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace RhythmDemo.View
@@ -30,8 +31,6 @@ namespace RhythmDemo.View
 
         void UpdateScore(int score);
 
-        void SetStateButtonText(string text);
-
-        void SetStateButtonCallback(System.Action onButtonPressed);
+        event Action OnPauseRequested;
     }
 }

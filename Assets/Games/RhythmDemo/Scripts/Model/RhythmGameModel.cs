@@ -11,7 +11,7 @@ namespace RhythmDemo.Model
 
         public int Score { get; private set; }
 
-        public GameStateManager StateManager { get; } = new GameStateManager();
+        public GameHall.GameStateManager StateManager { get; } = new GameHall.GameStateManager();
 
         public void Reset()
         {
