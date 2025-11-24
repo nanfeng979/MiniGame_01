@@ -79,7 +79,7 @@ namespace GameHall
         private void SetupDefaultGames()
         {
             availableGames.Add(new GameInfo("rhythm_demo", "节拍游戏", "测试节拍反应的音乐游戏"));
-            availableGames.Add(new GameInfo("puzzle_game", "拼图游戏", "经典益智拼图游戏"));
+            availableGames.Add(new GameInfo("slidePuzzle_game", "滑块拼图游戏", "经典益智滑块拼图游戏"));
             availableGames.Add(new GameInfo("memory_game", "记忆游戏", "挑战你的记忆力"));
         }
 
@@ -138,6 +138,9 @@ namespace GameHall
                 case "rhythm_demo":
                     StartRhythmGame();
                     break;
+                case "slidePuzzle_game":
+                    StartSlidePuzzleGame();
+                    break;
                 default:
                     Debug.LogWarning($"Game '{gameInfo.gameId}' not implemented yet!");
                     // 暂时回到大厅
@@ -173,6 +176,36 @@ namespace GameHall
                 }
                 
                 Debug.Log("Example Game started successfully via DynamicUIManager!");
+            }, gameCanvas?.transform);
+        }
+
+        /// <summary>
+        /// 启动滑块拼图游戏
+        /// </summary>
+        private void StartSlidePuzzleGame()
+        {
+            // 使用动态UI管理器异步打开拼图游戏UI
+            var uiManager = FindObjectOfType<GameHall.UI.DynamicUIManager>();
+            if (uiManager == null)
+            {
+                Debug.LogError("DynamicUIManager instance not found!");
+                ReturnToHall();
+                return;
+            }
+
+            var gameCanvas = UILayerManager.Instance?.GetCanvas(UILayer.Game);
+            
+            // 异步加载UI
+            uiManager.OpenUI<SlidingPuzzleUI>((slidingPuzzleUI) =>
+            {
+                if (slidingPuzzleUI == null)
+                {
+                    Debug.LogError("Failed to start Slide Puzzle Game!");
+                    ReturnToHall();
+                    return;
+                }
+                
+                Debug.Log("Slide Puzzle Game started successfully via DynamicUIManager!");
             }, gameCanvas?.transform);
         }
 

@@ -13,7 +13,7 @@ namespace SlidingPuzzle.Presenter
         [SerializeField]
         private ITopButtonsView _view;
         
-        public void InitUI()
+        public void Init()
         {
             _view = GetComponentInChildren<ITopButtonsView>();
             _view.OnPauseButtonClicked += HandlePauseButtonClick;

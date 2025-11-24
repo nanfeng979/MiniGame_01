@@ -1,8 +1,5 @@
-using System;
 using UnityEngine;
 using SlidingPuzzle.Model;
-using SlidingPuzzle.View;
-using GameHall;
 
 namespace SlidingPuzzle.Presenter
 {
@@ -12,21 +9,19 @@ namespace SlidingPuzzle.Presenter
     public class SlidingPuzzlePresenter : MonoBehaviour
     {
         private SlidingPuzzleModel _model;
-        private ISlidingPuzzleView _view;
         
         // 子Presenter
         public TopButtonsPresenter topButtonsPresenter;
+        public SlidingPuzzleplayPresenter slidingPuzzleplayPresenter;
         
-        public void InitUI(ISlidingPuzzleView view)
+        public void InitUI()
         {
-            _view = view;
-            _view.InitUI();
-            
             // 初始化模型
             _model = new SlidingPuzzleModel();
 
             // 初始化子Presenter
-            topButtonsPresenter.InitUI();
+            topButtonsPresenter.Init();
+            slidingPuzzleplayPresenter.Init();
         }
 
         
@@ -36,14 +31,12 @@ namespace SlidingPuzzle.Presenter
             if (App.Instance.IsRunning)
             {
                 _model.UpdatePlayTime(deltaTime);
-                _view.UpdatePlayTime(_model.PlayTime);
             }
         }
         
         public void Reset()
         {
             _model.Reset();
-            _view.ResetUI();
         }
         
         /// <summary>
@@ -52,6 +45,12 @@ namespace SlidingPuzzle.Presenter
         public void StartGame()
         {
             App.Instance.StartGame();
+            
+            // 初始化游戏玩法
+            if (slidingPuzzleplayPresenter != null)
+            {
+                slidingPuzzleplayPresenter.InitializeGame(3, 100); // 3x3拼图，打乱100次
+            }
         }
 
         public void StopGame()

@@ -16,8 +16,6 @@ namespace GameHall.Games
 
         [SerializeField]
         private SlidingPuzzlePresenter _gamePresenter;
-        [SerializeField]
-        private SlidingPuzzleView slidingPuzzleView;
         
         /// <summary>
         /// 初始化滑动拼图游戏
@@ -27,7 +25,7 @@ namespace GameHall.Games
             base.OnInitUI();
             
             // 初始化游戏逻辑
-            _gamePresenter.InitUI(slidingPuzzleView);
+            _gamePresenter.InitUI();
         }
         
         /// <summary>
