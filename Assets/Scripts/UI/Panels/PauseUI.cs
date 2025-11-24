@@ -68,6 +68,7 @@ namespace GameHall
         /// </summary>
         private void OnResumeButtonClicked()
         {
+            App.Instance.ResumeGame();
             OnResumeRequested?.Invoke();
             HideUI();
         }
