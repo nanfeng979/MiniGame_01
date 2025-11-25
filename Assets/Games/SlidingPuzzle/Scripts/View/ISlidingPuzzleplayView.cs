@@ -9,9 +9,19 @@ namespace SlidingPuzzle.View
     public interface ISlidingPuzzleplayView
     {
         /// <summary>
+        /// 设置网格大小
+        /// </summary>
+        void SetGridSize(int gridSize);
+
+        /// <summary>
         /// 初始化拼图板
         /// </summary>
-        void InitPuzzleBoard(int gridSize);
+        void InitPuzzleBoard();
+        
+        /// <summary>
+        /// 设置拼图图片
+        /// </summary>
+        void SetPuzzleImage(Texture2D puzzleImage);
         
         /// <summary>
         /// 显示拼图块

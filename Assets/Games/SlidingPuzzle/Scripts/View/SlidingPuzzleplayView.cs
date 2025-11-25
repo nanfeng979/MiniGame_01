@@ -30,10 +30,52 @@ namespace SlidingPuzzle.View
         private GameObject _winEffect;
         private RectTransform _puzzleBoardRect;
         private Vector2 _tileSize;
-        
-        public void InitPuzzleBoard(int gridSize)
+        private Dictionary<int, Sprite> _tileSprites = new Dictionary<int, Sprite>();
+
+        public void SetGridSize(int gridSize)
         {
             _gridSize = gridSize;
+        }
+        
+        public void SetPuzzleImage(Texture2D puzzleImage)
+        {
+            _tileSprites.Clear();
+            if (puzzleImage == null) return;
+            
+            // 切割图片
+            int tileWidth = puzzleImage.width / _gridSize;
+            int tileHeight = puzzleImage.height / _gridSize;
+            
+            int id = 1;
+            // 注意：纹理坐标原点在左下角，而我们的网格(0,0)在左上角
+            // 所以行遍历要从上到下（y从大到小）
+            for (int row = 0; row < _gridSize; row++)
+            {
+                for (int col = 0; col < _gridSize; col++)
+                {
+                    // 最后一个位置留空，不需要图片
+                    if (row == _gridSize - 1 && col == _gridSize - 1)
+                    {
+                        continue;
+                    }
+                    
+                    // 计算纹理坐标
+                    // y坐标：总高度 - (当前行+1)*块高度
+                    int y = puzzleImage.height - (row + 1) * tileHeight;
+                    int x = col * tileWidth;
+                    
+                    Rect rect = new Rect(x, y, tileWidth, tileHeight);
+                    Sprite sprite = Sprite.Create(puzzleImage, rect, new Vector2(0.5f, 0.5f));
+                    sprite.name = $"TileSprite_{id}";
+                    
+                    _tileSprites[id] = sprite;
+                    id++;
+                }
+            }
+        }
+
+        public void InitPuzzleBoard()
+        {
             _puzzleBoardRect = puzzleBoardParent != null ? puzzleBoardParent.GetComponent<RectTransform>() : null;
             
             if (_puzzleBoardRect == null)
@@ -48,20 +90,20 @@ namespace SlidingPuzzle.View
             ClearExistingTiles();
             
             // 初始化拼图块数组
-            _tileObjects = new GameObject[gridSize, gridSize];
-            _tileButtons = new Button[gridSize, gridSize];
-            _tileImages = new Image[gridSize, gridSize];
+            _tileObjects = new GameObject[_gridSize, _gridSize];
+            _tileButtons = new Button[_gridSize, _gridSize];
+            _tileImages = new Image[_gridSize, _gridSize];
             
             // 创建拼图块
-            for (int row = 0; row < gridSize; row++)
+            for (int row = 0; row < _gridSize; row++)
             {
-                for (int col = 0; col < gridSize; col++)
+                for (int col = 0; col < _gridSize; col++)
                 {
                     CreateTile(row, col);
                 }
             }
             
-            Debug.Log($"GameplayView: Puzzle board initialized with {gridSize}x{gridSize} grid");
+            Debug.Log($"GameplayView: Puzzle board initialized with {_gridSize}x{_gridSize} grid");
         }
         
         public void ShowPuzzleTile(int row, int col, int tileNumber)
@@ -70,16 +112,31 @@ namespace SlidingPuzzle.View
             
             var tileObj = _tileObjects[row, col];
             var button = _tileButtons[row, col];
+            var image = _tileImages[row, col];
             
             if (tileObj != null)
             {
                 tileObj.SetActive(true);
                 
-                // 设置拼图块显示的数字
+                // 设置拼图块显示的数字（可选，如果有了图片可能不需要数字，或者作为辅助显示）
                 var text = tileObj.GetComponentInChildren<Text>();
                 if (text != null)
                 {
-                    text.text = tileNumber.ToString();
+                    // 如果有图片，隐藏数字，否则显示数字
+                    bool hasImage = _tileSprites.ContainsKey(tileNumber);
+                    text.text = hasImage ? "" : tileNumber.ToString();
+                }
+                
+                // 设置图片
+                if (image != null && _tileSprites.ContainsKey(tileNumber))
+                {
+                    image.sprite = _tileSprites[tileNumber];
+                    image.color = Color.white; // 确保图片可见
+                }
+                else if (image != null)
+                {
+                    // 如果没有对应的图片，恢复默认状态（比如显示背景色）
+                    image.sprite = null; 
                 }
                 
                 // 确保按钮可以交互

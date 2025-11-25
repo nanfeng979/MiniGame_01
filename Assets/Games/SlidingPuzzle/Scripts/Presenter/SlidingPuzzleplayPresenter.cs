@@ -15,6 +15,9 @@ namespace SlidingPuzzle.Presenter
         [SerializeField]
         private ISlidingPuzzleplayView _gameplayView;
         
+        [Header("Game Settings")]
+        [SerializeField] private Texture2D puzzleImage; // 拼图图片
+        
         // 配置
         private int _gridSize = 3;
         
@@ -41,9 +44,17 @@ namespace SlidingPuzzle.Presenter
             
             // 初始化游戏玩法模型
             _gameplayModel.InitializePuzzle(gridSize, shuffleMoves);
+
+            _gameplayView.SetGridSize(gridSize);
+            
+            // 设置拼图图片
+            if (puzzleImage != null)
+            {
+                _gameplayView.SetPuzzleImage(puzzleImage);
+            }
             
             // 初始化视图
-            _gameplayView.InitPuzzleBoard(gridSize);
+            _gameplayView.InitPuzzleBoard();
             
             // 更新视图显示
             UpdatePuzzleDisplay();
@@ -114,6 +125,7 @@ namespace SlidingPuzzle.Presenter
             
             OnGameCompleted?.Invoke();
             
+            Debug.Log("游戏胜利"); // 按用户要求打印中文
             Debug.Log($"Game completed! Bonus score: {bonusScore}");
         }
         
