@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace GameHall.UI
@@ -6,7 +7,7 @@ namespace GameHall.UI
     /// 动态UI基类，提供IDynamicUI接口的通用实现
     /// 继承此类的UI组件需要使用UIPathAttribute标记资源路径
     /// </summary>
-    public abstract class DynamicUIBase : MonoBehaviour, IDynamicUI
+    public abstract class DynamicUIBase : MonoBehaviour, IDynamicUI, IDisposable
     {
         [Header("UI State")]
         [SerializeField]
@@ -97,6 +98,14 @@ namespace GameHall.UI
         protected void CloseSelf()
         {
             HideUI();
+        }
+
+        /// <summary>
+        /// 释放UI资源
+        /// 子类可以重写此方法添加自定义清理逻辑
+        /// </summary>
+        public virtual void Dispose()
+        {
         }
     }
 }

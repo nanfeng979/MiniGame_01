@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
-using GameHall;
 using GameHall.Games;
+using GameHall.UI;
 
 namespace GameHall
 {
@@ -154,19 +154,8 @@ namespace GameHall
         /// </summary>
         private void StartRhythmGame()
         {
-            // 使用动态UI管理器异步打开示例游戏UI
-            var uiManager = FindObjectOfType<GameHall.UI.DynamicUIManager>();
-            if (uiManager == null)
-            {
-                Debug.LogError("DynamicUIManager instance not found!");
-                ReturnToHall();
-                return;
-            }
-
-            var gameCanvas = UILayerManager.Instance?.GetCanvas(UILayer.Game);
-            
             // 异步加载UI
-            uiManager.OpenUI<RhythmGameUI>((exampleGameUI) =>
+            DynamicUIManager.Instance.OpenGameUI<RhythmGameUI>((exampleGameUI) =>
             {
                 if (exampleGameUI == null)
                 {
@@ -174,9 +163,7 @@ namespace GameHall
                     ReturnToHall();
                     return;
                 }
-                
-                Debug.Log("Example Game started successfully via DynamicUIManager!");
-            }, gameCanvas?.transform);
+            });
         }
 
         /// <summary>
@@ -184,19 +171,8 @@ namespace GameHall
         /// </summary>
         private void StartSlidePuzzleGame()
         {
-            // 使用动态UI管理器异步打开拼图游戏UI
-            var uiManager = FindObjectOfType<GameHall.UI.DynamicUIManager>();
-            if (uiManager == null)
-            {
-                Debug.LogError("DynamicUIManager instance not found!");
-                ReturnToHall();
-                return;
-            }
-
-            var gameCanvas = UILayerManager.Instance?.GetCanvas(UILayer.Game);
-            
             // 异步加载UI
-            uiManager.OpenUI<SlidingPuzzleUI>((slidingPuzzleUI) =>
+            DynamicUIManager.Instance.OpenGameUI<SlidingPuzzleUI>((slidingPuzzleUI) =>
             {
                 if (slidingPuzzleUI == null)
                 {
@@ -204,9 +180,7 @@ namespace GameHall
                     ReturnToHall();
                     return;
                 }
-                
-                Debug.Log("Slide Puzzle Game started successfully via DynamicUIManager!");
-            }, gameCanvas?.transform);
+            });
         }
 
         /// <summary>
