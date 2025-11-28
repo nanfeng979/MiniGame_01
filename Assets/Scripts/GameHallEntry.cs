@@ -32,6 +32,7 @@ namespace GameHall
 
             YUObjectPool.SetHelper(new DefaultObjectPoolHelperGeneric());
             YUAssetsHandle.SetLoader(new AddressableAssetLoader());
+            YUEvent.SetHelper(new DefaultEventHelper());
         }
 
         private void Start()

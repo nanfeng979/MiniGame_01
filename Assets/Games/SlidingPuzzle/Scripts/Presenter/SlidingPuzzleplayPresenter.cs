@@ -1,7 +1,12 @@
 using System;
+using System.Collections;
 using UnityEngine;
 using SlidingPuzzle.Model;
 using SlidingPuzzle.View;
+using GameHall.UI;
+using GameHall;
+using GameHall.Games;
+using YUEngine.Runtime;
 
 namespace SlidingPuzzle.Presenter
 {
@@ -20,9 +25,6 @@ namespace SlidingPuzzle.Presenter
         
         // 配置
         private int _gridSize = 3;
-        
-        // 事件
-        public event Action OnGameCompleted;
 
         public void Init()
         {
@@ -120,13 +122,37 @@ namespace SlidingPuzzle.Presenter
             _gameplayView.ShowWinAnimation();
             _gameplayView.ClearHighlights();
             
-            // 计算胜利奖励分数
-            int bonusScore = Mathf.Max(0, 1000 - _gameplayModel.MoveCount * 10);
+            App.Instance.StopGame();
             
-            OnGameCompleted?.Invoke();
+            Debug.Log("游戏胜利");
             
-            Debug.Log("游戏胜利"); // 按用户要求打印中文
-            Debug.Log($"Game completed! Bonus score: {bonusScore}");
+            // 等待2秒后打开结束页
+            StartCoroutine(ShowGameOverUIAfterDelay(2f));
+        }
+        
+        /// <summary>
+        /// 延迟显示结束页UI
+        /// </summary>
+        private IEnumerator ShowGameOverUIAfterDelay(float delay)
+        {
+            yield return new WaitForSeconds(delay);
+            
+            // 打开结束页UI
+            DynamicUIManager.Instance.OpenPopupUI<GameOverUI>((gameOverUI) =>
+            {
+                if (gameOverUI == null)
+                {
+                    Debug.LogError("Failed to load GameOverUI");
+                    return;
+                }
+
+                YUEvent.Once("ContinueGame" + "from GameOverUI", new Action(() =>
+                {
+                    Debug.Log("ContinueGame" + "from GameOverUI");
+                    ResetGame();
+                    App.Instance.StartGame();
+                }));
+            });
         }
         
         /// <summary>
