@@ -16,9 +16,6 @@ namespace GameHall
         /// <param name="onLoaded">加载完成回调</param>
         public static void OpenPopupUI<T>(this DynamicUIManager manager, System.Action<T> onLoaded) where T : DynamicUIBase
         {
-            // 确保Popup层是激活的
-            UILayerManager.Instance?.ShowLayer(UILayer.Popup, true);
-            
             // 获取Popup Canvas作为父容器
             var popupCanvas = UILayerManager.Instance?.GetCanvas(UILayer.Popup);
             Transform parent = popupCanvas != null ? popupCanvas.transform : null;
@@ -29,9 +26,6 @@ namespace GameHall
 
         public static void OpenGameUI<T>(this DynamicUIManager manager, System.Action<T> onLoaded) where T : DynamicUIBase
         {
-            // 确保Game层是激活的
-            UILayerManager.Instance?.ShowLayer(UILayer.Game, true);
-            
             // 获取Game Canvas作为父容器
             var gameCanvas = UILayerManager.Instance?.GetCanvas(UILayer.Game);
             Transform parent = gameCanvas != null ? gameCanvas.transform : null;

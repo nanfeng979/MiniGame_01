@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using UnityEngine;
+using GameHall.UI;
 
 namespace GameHall
 {
@@ -30,6 +32,16 @@ namespace GameHall
         private Canvas popupCanvas;
         [SerializeField]
         private Canvas toastCanvas;
+
+        // 记录每个layer下的所有UI
+        private readonly Dictionary<UILayer, List<IDynamicUI>> _layerUIs = new Dictionary<UILayer, List<IDynamicUI>>
+        {
+            { UILayer.Background, new List<IDynamicUI>() },
+            { UILayer.GameHall, new List<IDynamicUI>() },
+            { UILayer.Game, new List<IDynamicUI>() },
+            { UILayer.Popup, new List<IDynamicUI>() },
+            { UILayer.Toast, new List<IDynamicUI>() }
+        };
 
         private static UILayerManager _instance;
         
@@ -79,12 +91,60 @@ namespace GameHall
             };
         }
 
-        public void ShowLayer(UILayer layer, bool show = true)
+        /// <summary>
+        /// 注册UI到指定层级
+        /// </summary>
+        public void RegisterUI(UILayer layer, IDynamicUI ui)
         {
-            var canvas = GetCanvas(layer);
-            if (canvas != null)
+            if (ui != null && !_layerUIs[layer].Contains(ui))
             {
-                canvas.gameObject.SetActive(show);
+                _layerUIs[layer].Add(ui);
+            }
+        }
+
+        /// <summary>
+        /// 从指定层级移除UI
+        /// </summary>
+        public void UnregisterUI(UILayer layer, IDynamicUI ui)
+        {
+            if (ui != null && _layerUIs.ContainsKey(layer))
+            {
+                _layerUIs[layer].Remove(ui);
+            }
+        }
+
+        /// <summary>
+        /// 隐藏指定层级下的所有UI
+        /// </summary>
+        public void HideLayerUIs(UILayer layer)
+        {
+            if (_layerUIs.TryGetValue(layer, out var uiList))
+            {
+                // 使用ToArray避免在遍历时修改集合
+                foreach (var ui in uiList.ToArray())
+                {
+                    if (ui != null && ui.IsVisible)
+                    {
+                        ui.HideUI();
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// 隐藏指定层级之后的所有层级的所有UI
+        /// 例如：指定GameHall层，则Game、Popup、Toast层的所有UI都会被隐藏
+        /// </summary>
+        public void HideLayersAbove(UILayer layer)
+        {
+            int layerValue = (int)layer;
+            
+            foreach (UILayer targetLayer in System.Enum.GetValues(typeof(UILayer)))
+            {
+                if ((int)targetLayer > layerValue)
+                {
+                    HideLayerUIs(targetLayer);
+                }
             }
         }
     }

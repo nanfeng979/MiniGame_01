@@ -1,5 +1,6 @@
 using GameHall;
 using UnityEngine;
+using YUEngine.Runtime;
 
 public partial class App : MonoBehaviour
 {
@@ -18,10 +19,16 @@ public partial class App : MonoBehaviour
         {
             Destroy(gameObject);
         }
+
+
+        gameStateManager = new GameStateManager();
+
+        YUObjectPool.SetHelper(new DefaultObjectPoolHelperGeneric());
+        YUAssetsHandle.SetLoader(new AddressableAssetLoader());
+        YUEvent.SetHelper(new DefaultEventHelper());
     }
 
     void Start()
     {
-        gameStateManager = new GameStateManager();
     }
 }

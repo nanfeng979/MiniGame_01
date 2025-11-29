@@ -57,7 +57,7 @@ namespace GameHall.UI
             }
 
             // 需要异步加载新的UI
-            LoadUIAsync<T>(parent, onLoaded);
+            LoadUIAsync<T>(onLoaded, parent);
         }
 
         /// <summary>
@@ -148,7 +148,7 @@ namespace GameHall.UI
         /// <summary>
         /// 异步加载UI预制体
         /// </summary>
-        private void LoadUIAsync<T>(Transform parent, System.Action<T> onLoaded) where T : MonoBehaviour, IDynamicUI
+        private void LoadUIAsync<T>(System.Action<T> onLoaded, Transform parent) where T : MonoBehaviour, IDynamicUI
         {
             // 使用反射获取UIPathAttribute
             var uiType = typeof(T);

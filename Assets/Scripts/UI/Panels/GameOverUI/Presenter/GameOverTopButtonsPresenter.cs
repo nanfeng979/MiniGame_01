@@ -1,6 +1,7 @@
 using UnityEngine;
 using SlidingPuzzle.View;
 using GameHall.UI;
+using GameHall;
 
 namespace SlidingPuzzle.Presenter
 {
@@ -36,8 +37,7 @@ namespace SlidingPuzzle.Presenter
                 DynamicUIManager.Instance.CloseUI<GameOverUI>();
             }
             
-            // TODO: 实现返回大厅的逻辑
-            // 例如：加载大厅场景，清理游戏数据等
+            UILayerManager.Instance?.HideLayersAbove(UILayer.GameHall);
         }
         
         /// <summary>

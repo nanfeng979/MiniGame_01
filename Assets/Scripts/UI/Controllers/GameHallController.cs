@@ -127,10 +127,7 @@ namespace GameHall
         private void StartGame(GameInfo gameInfo)
         {
             // 隐藏游戏大厅
-            UILayerManager.Instance?.ShowLayer(UILayer.GameHall, false);
-            
-            // 显示游戏层
-            UILayerManager.Instance?.ShowLayer(UILayer.Game, true);
+            UILayerManager.Instance?.HideLayerUIs(UILayer.GameHall);
             
             // 根据游戏ID启动对应游戏
             switch (gameInfo.gameId)
@@ -188,8 +185,7 @@ namespace GameHall
         /// </summary>
         public void ReturnToHall()
         {
-            UILayerManager.Instance?.ShowLayer(UILayer.Game, false);
-            UILayerManager.Instance?.ShowLayer(UILayer.GameHall, true);
+            UILayerManager.Instance?.HideLayersAbove(UILayer.GameHall);
         }
 
         private void OnDestroy()
