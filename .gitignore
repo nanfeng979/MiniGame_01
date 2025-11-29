@@ -74,3 +74,5 @@ sysinfo.txt
 # Crashlytics generated file
 crashlytics-build.properties
 
+Assets/Games/SlidingPuzzle/LevelTexture2D
+Assets/Games/SlidingPuzzle/LevelTexture2D.meta
