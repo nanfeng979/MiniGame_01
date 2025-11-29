@@ -1,11 +1,11 @@
 using System;
 using System.Collections;
+using System.Threading.Tasks;
 using UnityEngine;
 using SlidingPuzzle.Model;
 using SlidingPuzzle.View;
 using GameHall.UI;
 using GameHall;
-using GameHall.Games;
 using YUEngine.Runtime;
 
 namespace SlidingPuzzle.Presenter
@@ -15,62 +15,43 @@ namespace SlidingPuzzle.Presenter
     /// </summary>
     public class SlidingPuzzleplayPresenter : MonoBehaviour
     {
+        // 主Presenter引用
+        private SlidingPuzzlePresenter _slidingPuzzlePresenter;
+
         private SlidingPuzzleplayModel _gameplayModel;
 
         [SerializeField]
         private ISlidingPuzzleplayView _gameplayView;
         
-        [Header("Game Settings")]
-        [SerializeField] private Texture2D puzzleImage; // 拼图图片
-        
-        // 配置
-        private int _gridSize = 3;
-
-        public void Init()
+        public void Init(SlidingPuzzlePresenter slidingPuzzlePresenter)
         {
+            _slidingPuzzlePresenter = slidingPuzzlePresenter;
+
             _gameplayModel = new SlidingPuzzleplayModel();
             _gameplayView = GetComponentInChildren<ISlidingPuzzleplayView>();
             
             // 设置事件监听
-            _gameplayModel.OnMoveCountChanged += HandleMoveCountChanged;
             _gameplayModel.OnGameWon += HandleGameWon;
             _gameplayModel.OnTileMoved += HandleTileMoved;
             
             // 设置视图回调
-            _gameplayView.SetTileClickCallback(HandleTileClicked);
+            _gameplayView.onTileClicked += HandleTileClicked;
         }
         
-        public void InitializeGame(int gridSize = 3, int shuffleMoves = 100)
+        public async void StartGame(int gridSize = 3, int shuffleMoves = 100, string imagePath = null)
         {
-            _gridSize = gridSize;
-            
             // 初始化游戏玩法模型
             _gameplayModel.InitializePuzzle(gridSize, shuffleMoves);
 
-            _gameplayView.SetGridSize(gridSize);
-            
-            // 设置拼图图片
-            if (puzzleImage != null)
-            {
-                _gameplayView.SetPuzzleImage(puzzleImage);
-            }
-            
+            // 初始化游戏玩法视图
+            _gameplayView.SetGridSize(_gameplayModel.GridSize);
+            _gameplayView.SetPuzzleImage(await Helper.LoadTexture2DFromAddressablesAsync(imagePath));
             // 初始化视图
-            _gameplayView.InitPuzzleBoard();
+            _gameplayView.Init();
             
             // 更新视图显示
             UpdatePuzzleDisplay();
-            UpdateMovableTilesHighlight();
-            
-            Debug.Log($"Game Initialized: GridSize={gridSize}, ShuffleMoves={shuffleMoves}");
-        }
-        
-        public void ResetGame()
-        {
-            _gameplayModel.Reset();
-            UpdatePuzzleDisplay();
-            UpdateMovableTilesHighlight();
-            _gameplayView.HideWinAnimation();
+            // UpdateMovableTilesHighlight();
         }
         
         /// <summary>
@@ -81,24 +62,7 @@ namespace SlidingPuzzle.Presenter
             if (!App.Instance.IsRunning || _gameplayModel.IsGameWon)
                 return;
             
-            bool moved = _gameplayModel.TryMoveTile(row, col);
-            
-            if (moved)
-            {
-                Debug.Log($"Tile moved from ({row}, {col})");
-            }
-            else
-            {
-                Debug.Log($"Cannot move tile at ({row}, {col})");
-            }
-        }
-        
-        /// <summary>
-        /// 处理移动次数变化
-        /// </summary>
-        private void HandleMoveCountChanged(int moveCount)
-        {
-            Debug.Log($"Move count: {moveCount}");
+            _gameplayModel.TryMoveTile(row, col);
         }
         
         /// <summary>
@@ -110,8 +74,8 @@ namespace SlidingPuzzle.Presenter
             _gameplayView.AnimateTileMove(fromRow, fromCol, toRow, toCol);
             
             // 更新显示
-            UpdatePuzzleDisplay();
-            UpdateMovableTilesHighlight();
+            UpdatePuzzleDisplay(); // TODO: 优化为只更新受影响的拼图块
+            // UpdateMovableTilesHighlight();
         }
         
         /// <summary>
@@ -119,15 +83,14 @@ namespace SlidingPuzzle.Presenter
         /// </summary>
         private void HandleGameWon()
         {
-            _gameplayView.ShowWinAnimation();
-            _gameplayView.ClearHighlights();
+            // _gameplayView.ClearHighlights();
             
             App.Instance.StopGame();
             
             Debug.Log("游戏胜利");
             
             // 等待2秒后打开结束页
-            StartCoroutine(ShowGameOverUIAfterDelay(2f));
+            StartCoroutine(ShowGameOverUIAfterDelay(2f)); // TODO: 改成task
         }
         
         /// <summary>
@@ -146,11 +109,12 @@ namespace SlidingPuzzle.Presenter
                     return;
                 }
 
+                // TODO: 不使用存字符串
                 YUEvent.Once("ContinueGame" + "from GameOverUI", new Action(() =>
                 {
                     Debug.Log("ContinueGame" + "from GameOverUI");
-                    ResetGame();
-                    App.Instance.StartGame();
+
+                    _slidingPuzzlePresenter.StartGame();
                 }));
             });
         }
@@ -160,9 +124,11 @@ namespace SlidingPuzzle.Presenter
         /// </summary>
         private void UpdatePuzzleDisplay()
         {
-            for (int row = 0; row < _gridSize; row++)
+            int gridSize = _gameplayModel.GridSize;
+            
+            for (int row = 0; row < gridSize; row++)
             {
-                for (int col = 0; col < _gridSize; col++)
+                for (int col = 0; col < gridSize; col++)
                 {
                     if (_gameplayModel.IsEmptyPosition(row, col))
                     {
@@ -179,6 +145,7 @@ namespace SlidingPuzzle.Presenter
         
         /// <summary>
         /// 更新可移动拼图块的高亮
+        /// 暂时不使用高亮
         /// </summary>
         private void UpdateMovableTilesHighlight()
         {
@@ -201,9 +168,13 @@ namespace SlidingPuzzle.Presenter
         {
             if (_gameplayModel != null)
             {
-                _gameplayModel.OnMoveCountChanged -= HandleMoveCountChanged;
                 _gameplayModel.OnGameWon -= HandleGameWon;
                 _gameplayModel.OnTileMoved -= HandleTileMoved;
+            }
+
+            if (_gameplayView != null)
+            {
+                _gameplayView.onTileClicked -= HandleTileClicked;
             }
         }
     }

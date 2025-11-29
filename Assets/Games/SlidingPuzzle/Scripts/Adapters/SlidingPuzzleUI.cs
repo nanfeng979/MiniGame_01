@@ -1,7 +1,5 @@
 using UnityEngine;
-using UnityEngine.UI;
 using SlidingPuzzle.Presenter;
-using SlidingPuzzle.View;
 using GameHall.UI;
 
 namespace GameHall.Games
@@ -46,18 +44,8 @@ namespace GameHall.Games
         protected override void OnHideUI()
         {
             base.OnHideUI();
-            _gamePresenter?.Reset();
             _gamePresenter?.StopGame();
         }
         
-        private void Update()
-        {
-            // 只有在显示状态下才更新游戏逻辑
-            if (IsVisible && _gamePresenter != null)
-            {
-                _gamePresenter.Tick(Time.deltaTime);
-            }
-        }
-
     }
 }

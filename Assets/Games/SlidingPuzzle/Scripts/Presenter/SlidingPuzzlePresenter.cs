@@ -21,18 +21,9 @@ namespace SlidingPuzzle.Presenter
 
             // 初始化子Presenter
             topButtonsPresenter.Init();
-            slidingPuzzleplayPresenter.Init();
+            slidingPuzzleplayPresenter.Init(this);
         }
 
-        
-        public void Tick(float deltaTime)
-        {
-            // 只在运行状态下更新游戏时间
-            if (App.Instance.IsRunning)
-            {
-                _model.UpdatePlayTime(deltaTime);
-            }
-        }
         
         public void Reset()
         {
@@ -45,12 +36,18 @@ namespace SlidingPuzzle.Presenter
         public void StartGame()
         {
             App.Instance.StartGame();
-            
-            // 初始化游戏玩法
-            if (slidingPuzzleplayPresenter != null)
+
+            _model.StartGame();
+
+            SlidingPuzzleLevelData levelData = _model.GetCurrentLevelData();
+
+            if (levelData.LevelNumber == -1)
             {
-                slidingPuzzleplayPresenter.InitializeGame(3, 100); // 3x3拼图，打乱100次
+                Debug.LogError("无法开始游戏，当前关卡数据无效！");
+                return;
             }
+
+            slidingPuzzleplayPresenter.StartGame(levelData.GridSize, levelData.ShuffleMoves, SlidingPuzzleLevelConfig.Texture2DPathPrefix + levelData.Texture2DPath);
         }
 
         public void StopGame()

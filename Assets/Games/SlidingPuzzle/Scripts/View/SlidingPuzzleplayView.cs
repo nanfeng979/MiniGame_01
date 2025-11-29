@@ -17,7 +17,6 @@ namespace SlidingPuzzle.View
         [SerializeField] private AnimationCurve moveAnimationCurve = AnimationCurve.EaseInOut(0, 0, 1, 1);
         
         [Header("Effects")]
-        [SerializeField] private GameObject winEffectPrefab;
         [SerializeField] private Color highlightColor = Color.yellow;
         [SerializeField] private Color normalColor = Color.white;
         [SerializeField] private float tileSpacing = 5f;
@@ -26,8 +25,7 @@ namespace SlidingPuzzle.View
         private Button[,] _tileButtons;
         private Image[,] _tileImages;
         private int _gridSize;
-        private System.Action<int, int> _onTileClicked;
-        private GameObject _winEffect;
+        public event System.Action<int, int> onTileClicked;
         private RectTransform _puzzleBoardRect;
         private Vector2 _tileSize;
         private Dictionary<int, Sprite> _tileSprites = new Dictionary<int, Sprite>();
@@ -74,7 +72,7 @@ namespace SlidingPuzzle.View
             }
         }
 
-        public void InitPuzzleBoard()
+        public void Init()
         {
             _puzzleBoardRect = puzzleBoardParent != null ? puzzleBoardParent.GetComponent<RectTransform>() : null;
             
@@ -226,28 +224,6 @@ namespace SlidingPuzzle.View
             }
         }
         
-        public void ShowWinAnimation()
-        {
-            if (winEffectPrefab != null && _winEffect == null)
-            {
-                _winEffect = Instantiate(winEffectPrefab, puzzleBoardParent);
-            }
-        }
-        
-        public void HideWinAnimation()
-        {
-            if (_winEffect != null)
-            {
-                Destroy(_winEffect);
-                _winEffect = null;
-            }
-        }
-        
-        public void SetTileClickCallback(System.Action<int, int> onTileClicked)
-        {
-            _onTileClicked = onTileClicked;
-        }
-        
         private void CreateTile(int row, int col)
         {
             if (tilePrefab == null || puzzleBoardParent == null) return;
@@ -283,7 +259,7 @@ namespace SlidingPuzzle.View
                 {
                     if (_tileObjects[r, c] == tileObj)
                     {
-                        _onTileClicked?.Invoke(r, c);
+                        onTileClicked?.Invoke(r, c);
                         return;
                     }
                 }
@@ -340,11 +316,6 @@ namespace SlidingPuzzle.View
             float posY = startY - row * (_tileSize.y + tileSpacing);
 
             return new Vector2(posX, posY);
-        }
-        
-        private void OnTileClicked(int row, int col)
-        {
-            _onTileClicked?.Invoke(row, col);
         }
         
         private void ClearExistingTiles()

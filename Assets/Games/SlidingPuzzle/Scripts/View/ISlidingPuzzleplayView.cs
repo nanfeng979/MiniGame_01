@@ -16,7 +16,7 @@ namespace SlidingPuzzle.View
         /// <summary>
         /// 初始化拼图板
         /// </summary>
-        void InitPuzzleBoard();
+        void Init();
         
         /// <summary>
         /// 设置拼图图片
@@ -48,19 +48,6 @@ namespace SlidingPuzzle.View
         /// </summary>
         void ClearHighlights();
         
-        /// <summary>
-        /// 显示胜利动画
-        /// </summary>
-        void ShowWinAnimation();
-        
-        /// <summary>
-        /// 隐藏胜利动画
-        /// </summary>
-        void HideWinAnimation();
-        
-        /// <summary>
-        /// 设置拼图块点击回调
-        /// </summary>
-        void SetTileClickCallback(System.Action<int, int> onTileClicked);
+        event System.Action<int, int> onTileClicked;
     }
 }

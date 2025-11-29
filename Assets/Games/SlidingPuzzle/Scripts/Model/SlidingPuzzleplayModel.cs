@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using System.Collections.Generic;
+using UnityEngine.UI;
 
 namespace SlidingPuzzle.Model
 {
@@ -9,19 +10,17 @@ namespace SlidingPuzzle.Model
     /// </summary>
     public class SlidingPuzzleplayModel
     {
-        private int[,] _puzzleBoard;
-        private int _gridSize;
+        private int[,] _puzzleBoard; // 拼图板，0表示空白
+        private int _gridSize; // 拼图尺寸（如3表示3x3）
         private int _emptyRow, _emptyCol; // 空白位置
-        private bool _isGameWon;
+        private bool _isGameWon; // 游戏是否已获胜
         
         // 游戏统计
-        public int MoveCount { get; private set; }
         public bool IsGameWon => _isGameWon;
         public int GridSize => _gridSize;
         public Vector2Int EmptyPosition => new Vector2Int(_emptyRow, _emptyCol);
         
         // 事件
-        public event Action<int> OnMoveCountChanged;
         public event Action OnGameWon;
         public event Action<int, int, int, int> OnTileMoved; // fromRow, fromCol, toRow, toCol
         
@@ -37,26 +36,20 @@ namespace SlidingPuzzle.Model
             ShufflePuzzle(shuffleMoves);
             
             // 重置统计
-            MoveCount = 0;
             _isGameWon = false;
-            
-            Debug.Log($"GameplayModel: Puzzle initialized {gridSize}x{gridSize}, shuffled with {shuffleMoves} moves");
         }
         
-        public bool TryMoveTile(int row, int col)
+        public void TryMoveTile(int row, int col)
         {
             if (!IsValidPosition(row, col) || IsEmptyPosition(row, col))
-                return false;
+                return;
             
             // 检查是否可以移动到空白位置
             if (IsAdjacentToEmpty(row, col))
             {
                 // 执行移动
                 MoveTileToEmpty(row, col);
-                return true;
             }
-            
-            return false;
         }
         
         public int GetTileNumber(int row, int col)
@@ -95,7 +88,7 @@ namespace SlidingPuzzle.Model
         {
             if (_puzzleBoard != null)
             {
-                InitializePuzzle(_gridSize);
+                InitializePuzzle(_gridSize, 1);
             }
         }
         
@@ -171,10 +164,6 @@ namespace SlidingPuzzle.Model
             
             if (triggerEvents)
             {
-                // 增加移动次数
-                MoveCount++;
-                OnMoveCountChanged?.Invoke(MoveCount);
-                
                 // 触发移动事件
                 OnTileMoved?.Invoke(fromRow, fromCol, oldEmptyRow, oldEmptyCol);
                 

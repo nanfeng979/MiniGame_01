@@ -5,45 +5,40 @@ namespace SlidingPuzzle.Model
 {
     /// <summary>
     /// 滑动拼图游戏模型
+    /// 主要负责管理游戏的整体状态和数据
     /// </summary>
     public class SlidingPuzzleModel
     {
-        // 使用全局游戏状态管理器
-        public GameHall.GameStateManager StateManager { get; } = new GameHall.GameStateManager();
-        
         // 游戏基础数据
-        public int Score { get; private set; }
-        public int MoveCount { get; private set; }
-        public float PlayTime { get; private set; }
+        public int CurrentLevel { get; set; }
+
+        public void StartGame()
+        {
+            AddLevel();
+        }
         
-        // 拼图数据（后续实现）
-        // public PuzzleTile[,] PuzzleGrid { get; private set; }
-        // public int GridSize { get; private set; } = 3;
-        
+        public void AddLevel()
+        {
+            CurrentLevel++;
+        }
+
         public void Reset()
         {
-            Score = 0;
-            MoveCount = 0;
-            PlayTime = 0f;
-            StateManager.StopGame();
+            App.Instance.StopGame();
         }
-        
-        public void AddMove()
+
+        public SlidingPuzzleLevelData GetCurrentLevelData()
         {
-            MoveCount++;
-        }
-        
-        public void UpdatePlayTime(float deltaTime)
-        {
-            if (StateManager.IsRunning)
+            if (SlidingPuzzleLevelConfig.Levels.TryGetValue(CurrentLevel, out SlidingPuzzleLevelData levelData))
             {
-                PlayTime += deltaTime;
+                return levelData;
+            }
+            else
+            {
+                Debug.LogError($"关卡 {CurrentLevel} 的配置数据不存在！");
+                return new SlidingPuzzleLevelData { LevelNumber = -1, GridSize = 0, ShuffleMoves = 0, Texture2DPath = ""};
             }
         }
         
-        public void AddScore(int points)
-        {
-            Score += points;
-        }
     }
 }
