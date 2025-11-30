@@ -14,9 +14,9 @@ namespace SlidingPuzzle.View
         void SetGridSize(int gridSize);
 
         /// <summary>
-        /// 初始化拼图板
+        /// 开始处理拼图板
         /// </summary>
-        void Init();
+        void OnStart();
         
         /// <summary>
         /// 设置拼图图片

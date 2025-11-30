@@ -41,13 +41,14 @@ namespace SlidingPuzzle.Presenter
         public async void StartGame(int gridSize = 3, int shuffleMoves = 100, string imagePath = null)
         {
             // 初始化游戏玩法模型
-            _gameplayModel.InitializePuzzle(gridSize, shuffleMoves);
+            _gameplayModel.OnStart(gridSize, shuffleMoves);
 
             // 初始化游戏玩法视图
             _gameplayView.SetGridSize(_gameplayModel.GridSize);
-            _gameplayView.SetPuzzleImage(await Helper.LoadTexture2DFromAddressablesAsync(imagePath));
+            Texture2D puzzleImage = await Helper.LoadTexture2DFromAddressablesAsync(imagePath);
+            _gameplayView.SetPuzzleImage(puzzleImage);
             // 初始化视图
-            _gameplayView.Init();
+            _gameplayView.OnStart();
             
             // 更新视图显示
             UpdatePuzzleDisplay();

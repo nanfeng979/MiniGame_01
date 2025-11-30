@@ -72,7 +72,7 @@ namespace SlidingPuzzle.View
             }
         }
 
-        public void Init()
+        public void OnStart()
         {
             _puzzleBoardRect = puzzleBoardParent != null ? puzzleBoardParent.GetComponent<RectTransform>() : null;
             
@@ -100,8 +100,6 @@ namespace SlidingPuzzle.View
                     CreateTile(row, col);
                 }
             }
-            
-            Debug.Log($"GameplayView: Puzzle board initialized with {_gridSize}x{_gridSize} grid");
         }
         
         public void ShowPuzzleTile(int row, int col, int tileNumber)
@@ -115,15 +113,6 @@ namespace SlidingPuzzle.View
             if (tileObj != null)
             {
                 tileObj.SetActive(true);
-                
-                // 设置拼图块显示的数字（可选，如果有了图片可能不需要数字，或者作为辅助显示）
-                var text = tileObj.GetComponentInChildren<Text>();
-                if (text != null)
-                {
-                    // 如果有图片，隐藏数字，否则显示数字
-                    bool hasImage = _tileSprites.ContainsKey(tileNumber);
-                    text.text = hasImage ? "" : tileNumber.ToString();
-                }
                 
                 // 设置图片
                 if (image != null && _tileSprites.ContainsKey(tileNumber))

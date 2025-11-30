@@ -18,13 +18,12 @@ namespace SlidingPuzzle.Model
         // 游戏统计
         public bool IsGameWon => _isGameWon;
         public int GridSize => _gridSize;
-        public Vector2Int EmptyPosition => new Vector2Int(_emptyRow, _emptyCol);
         
         // 事件
         public event Action OnGameWon;
         public event Action<int, int, int, int> OnTileMoved; // fromRow, fromCol, toRow, toCol
         
-        public void InitializePuzzle(int gridSize, int shuffleMoves = 100)
+        public void OnStart(int gridSize, int shuffleMoves = 100)
         {
             _gridSize = gridSize;
             _puzzleBoard = new int[gridSize, gridSize];
@@ -82,14 +81,6 @@ namespace SlidingPuzzle.Model
             }
             
             return movableTiles;
-        }
-        
-        public void Reset()
-        {
-            if (_puzzleBoard != null)
-            {
-                InitializePuzzle(_gridSize, 1);
-            }
         }
         
         private void CreateSolvedPuzzle()
