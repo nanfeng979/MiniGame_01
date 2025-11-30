@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GameHall.Games;
 using UnityEngine;
 using YUEngine.Runtime;
 
@@ -58,31 +59,6 @@ namespace GameHall.UI
 
             // 需要异步加载新的UI
             LoadUIAsync<T>(onLoaded, parent);
-        }
-
-        /// <summary>
-        /// 同步打开UI（保留给需要同步加载的场景）
-        /// </summary>
-        /// <typeparam name="T">UI组件类型</typeparam>
-        /// <param name="parent">指定父节点，null则使用默认容器</param>
-        /// <returns>UI实例</returns>
-        public T OpenUISync<T>(Transform parent = null) where T : DynamicUIBase
-        {
-            var uiType = typeof(T);
-
-            // 检查缓存中是否已有该UI
-            if (_uiCache.TryGetValue(uiType, out var cachedUI))
-            {
-                // 如果已经初始化，直接显示
-                if (cachedUI.IsInitialized)
-                {
-                    cachedUI.ShowUI();
-                    return cachedUI as T;
-                }
-            }
-
-            // 需要加载新的UI
-            return LoadUISync<T>(parent);
         }
 
         /// <summary>
@@ -200,62 +176,13 @@ namespace GameHall.UI
                 uiComponent.InitUI();
                 uiComponent.ShowUI();
 
+                if (parent.GetComponent<UILayerComponent>() is UILayerComponent layerComponent)
+                {
+                    layerComponent.RegisterUI(uiComponent);
+                }
+
                 onLoaded?.Invoke(uiComponent);
             });
-        }
-
-        /// <summary>
-        /// 同步加载UI预制体（重命名原有的LoadUI方法）
-        /// </summary>
-        private T LoadUISync<T>(Transform parent = null) where T : MonoBehaviour, IDynamicUI
-        {
-            // 使用反射获取UIPathAttribute
-            var uiType = typeof(T);
-            var uiPathAttribute = uiType.GetCustomAttributes(typeof(UIPathAttribute), false);
-            
-            if (uiPathAttribute.Length == 0)
-            {
-                Debug.LogError($"DynamicUIManager: UI class {uiType.Name} is missing UIPathAttribute!");
-                return null;
-            }
-
-            var pathAttribute = uiPathAttribute[0] as UIPathAttribute;
-            var uiPath = pathAttribute.uiPath;
-
-            // 使用YUAssetsHandle加载预制体
-            var prefab = YUAssetsHandle.Load<GameObject>(uiPath);
-            if (prefab == null)
-            {
-                Debug.LogError($"DynamicUIManager: Failed to load UI prefab at path: {uiPath} using {YUAssetsHandle.GetLoaderName()} loader");
-                return null;
-            }
-
-            // 实例化预制体
-            var container = parent != null ? parent : defaultUIContainer;
-            if (container == null)
-            {
-                Debug.LogWarning("DynamicUIManager: No UI container specified, using scene root.");
-                container = null;
-            }
-
-            var uiInstance = Instantiate(prefab, container);
-            var uiComponent = uiInstance.GetComponent<T>();
-
-            if (uiComponent == null)
-            {
-                Debug.LogError($"DynamicUIManager: Prefab at {uiPath} does not have component {typeof(T).Name}");
-                Destroy(uiInstance);
-                return null;
-            }
-
-            // 缓存UI实例
-            _uiCache[typeof(T)] = uiComponent;
-
-            // 初始化UI
-            uiComponent.InitUI();
-            uiComponent.ShowUI();
-
-            return uiComponent;
         }
 
         /// <summary>

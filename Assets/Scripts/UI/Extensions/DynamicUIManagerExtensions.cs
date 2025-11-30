@@ -17,7 +17,7 @@ namespace GameHall
         public static void OpenPopupUI<T>(this DynamicUIManager manager, System.Action<T> onLoaded) where T : DynamicUIBase
         {
             // 获取Popup Canvas作为父容器
-            var popupCanvas = UILayerManager.Instance?.GetCanvas(UILayer.Popup);
+            var popupCanvas = UILayerManager.Instance?.GetLayerComponent(UILayer.Popup);
             Transform parent = popupCanvas != null ? popupCanvas.transform : null;
             
             // 使用普通OpenUI方法，但指定Popup Canvas作为父容器
@@ -27,7 +27,7 @@ namespace GameHall
         public static void OpenGameUI<T>(this DynamicUIManager manager, System.Action<T> onLoaded) where T : DynamicUIBase
         {
             // 获取Game Canvas作为父容器
-            var gameCanvas = UILayerManager.Instance?.GetCanvas(UILayer.Game);
+            var gameCanvas = UILayerManager.Instance?.GetLayerComponent(UILayer.Game);
             Transform parent = gameCanvas != null ? gameCanvas.transform : null;
             
             // 使用普通OpenUI方法，但指定Game Canvas作为父容器

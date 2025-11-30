@@ -1,47 +1,16 @@
 using System.Collections.Generic;
-using UnityEngine;
 using GameHall.UI;
+using UnityEngine;
 
 namespace GameHall
 {
-    /// <summary>
-    /// UI层级枚举，数值越大层级越高
-    /// </summary>
-    public enum UILayer
-    {
-        Background = 0,    // 背景层
-        GameHall = 100,    // 游戏大厅层
-        Game = 200,        // 游戏层  
-        Popup = 300,      // 弹窗层
-        Toast = 400        // 提示层（最顶层）
-    }
-
     /// <summary>
     /// UI层级管理器，负责管理不同层级的Canvas
     /// </summary>
     public class UILayerManager : MonoBehaviour
     {
-        [Header("Canvas References")]
-        [SerializeField]
-        private Canvas backgroundCanvas;
-        [SerializeField]
-        private Canvas gameHallCanvas;
-        [SerializeField]
-        private Canvas gameCanvas;
-        [SerializeField]
-        private Canvas popupCanvas;
-        [SerializeField]
-        private Canvas toastCanvas;
-
-        // 记录每个layer下的所有UI
-        private readonly Dictionary<UILayer, List<IDynamicUI>> _layerUIs = new Dictionary<UILayer, List<IDynamicUI>>
-        {
-            { UILayer.Background, new List<IDynamicUI>() },
-            { UILayer.GameHall, new List<IDynamicUI>() },
-            { UILayer.Game, new List<IDynamicUI>() },
-            { UILayer.Popup, new List<IDynamicUI>() },
-            { UILayer.Toast, new List<IDynamicUI>() }
-        };
+        // 缓存各层级的UILayerComponent
+        private readonly Dictionary<UILayer, UILayerComponent> _layerComponents = new Dictionary<UILayer, UILayerComponent>();
 
         private static UILayerManager _instance;
         
@@ -61,34 +30,41 @@ namespace GameHall
             }
         }
 
+        /// <summary>
+        /// 遍历子节点初始化各层级的Canvas和UILayerComponent
+        /// </summary>
         private void InitializeLayers()
         {
-            SetCanvasLayer(backgroundCanvas, UILayer.Background);
-            SetCanvasLayer(gameHallCanvas, UILayer.GameHall);
-            SetCanvasLayer(gameCanvas, UILayer.Game);
-            SetCanvasLayer(popupCanvas, UILayer.Popup);
-            SetCanvasLayer(toastCanvas, UILayer.Toast);
-        }
+            // 清空缓存
+            _layerComponents.Clear();
 
-        private void SetCanvasLayer(Canvas canvas, UILayer layer)
-        {
-            if (canvas != null)
+            // 获取所有子节点的Canvas和UILayerComponent
+            var layerComponents = GetComponentsInChildren<UILayerComponent>(true);
+            
+            foreach (var layerComponent in layerComponents)
             {
-                canvas.sortingOrder = (int)layer;
+                var canvas = layerComponent.GetComponent<Canvas>();
+                if (canvas != null)
+                {
+                    // 设置Canvas的sortingOrder
+                    canvas.sortingOrder = (int)layerComponent.Layer;
+                    
+                    // 缓存UILayerComponent
+                    if (!_layerComponents.ContainsKey(layerComponent.Layer))
+                    {
+                        _layerComponents[layerComponent.Layer] = layerComponent;
+                    }
+                }
             }
         }
 
-        public Canvas GetCanvas(UILayer layer)
+        /// <summary>
+        /// 获取指定层级的UILayerComponent
+        /// </summary>
+        public UILayerComponent GetLayerComponent(UILayer layer)
         {
-            return layer switch
-            {
-                UILayer.Background => backgroundCanvas,
-                UILayer.GameHall => gameHallCanvas,
-                UILayer.Game => gameCanvas,
-                UILayer.Popup => popupCanvas,
-                UILayer.Toast => toastCanvas,
-                _ => gameHallCanvas
-            };
+            _layerComponents.TryGetValue(layer, out var layerComponent);
+            return layerComponent;
         }
 
         /// <summary>
@@ -96,10 +72,8 @@ namespace GameHall
         /// </summary>
         public void RegisterUI(UILayer layer, IDynamicUI ui)
         {
-            if (ui != null && !_layerUIs[layer].Contains(ui))
-            {
-                _layerUIs[layer].Add(ui);
-            }
+            var layerComponent = GetLayerComponent(layer);
+            layerComponent?.RegisterUI(ui);
         }
 
         /// <summary>
@@ -107,10 +81,8 @@ namespace GameHall
         /// </summary>
         public void UnregisterUI(UILayer layer, IDynamicUI ui)
         {
-            if (ui != null && _layerUIs.ContainsKey(layer))
-            {
-                _layerUIs[layer].Remove(ui);
-            }
+            var layerComponent = GetLayerComponent(layer);
+            layerComponent?.UnregisterUI(ui);
         }
 
         /// <summary>
@@ -118,17 +90,8 @@ namespace GameHall
         /// </summary>
         public void HideLayerUIs(UILayer layer)
         {
-            if (_layerUIs.TryGetValue(layer, out var uiList))
-            {
-                // 使用ToArray避免在遍历时修改集合
-                foreach (var ui in uiList.ToArray())
-                {
-                    if (ui != null && ui.IsVisible)
-                    {
-                        ui.HideUI();
-                    }
-                }
-            }
+            var layerComponent = GetLayerComponent(layer);
+            layerComponent?.HideAllUIs();
         }
 
         /// <summary>
